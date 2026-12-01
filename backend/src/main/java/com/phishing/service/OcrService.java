@@ -14,6 +14,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -38,17 +39,19 @@ public class OcrService {
             String base64Image = Base64.getEncoder().encodeToString(file.getBytes());
             String apiUrl = "https://vision.googleapis.com/v1/images:annotate?key=" + GOOGLE_API_KEY;
 
-            // 2. 구글에게 "이 사진에서 글자(TEXT_DETECTION) 좀 찾아줘!" 라고 요청서 작성
+            // 2. 구글에게 글자 인식 요청서 작성
             Map<String, Object> request = new HashMap<>();
             Map<String, Object> image = new HashMap<>();
             image.put("content", base64Image);
 
+            // DOCUMENT_TEXT_DETECTION: 문단·줄 순서를 지켜서 읽음 (TEXT_DETECTION은 화면 글자를 뒤섞어 읽었음). 가격은 같음
             Map<String, Object> feature = new HashMap<>();
-            feature.put("type", "TEXT_DETECTION"); // 글자 인식 모드 켜기!
+            feature.put("type", "DOCUMENT_TEXT_DETECTION");
 
             Map<String, Object> requestItem = new HashMap<>();
             requestItem.put("image", image);
             requestItem.put("features", new Object[]{feature});
+            requestItem.put("imageContext", Map.of("languageHints", List.of("ko", "en"))); // 한국어 문자 위주
 
             request.put("requests", new Object[]{requestItem});
 
@@ -70,11 +73,38 @@ public class OcrService {
             }
 
             Map<String, Object> fullTextAnnotation = (Map<String, Object>) responses.get(0).get("fullTextAnnotation");
-            String text = (String) fullTextAnnotation.get("text");
-            return text != null ? text : "";
+            return removeScreenNoise((String) fullTextAnnotation.get("text"));
 
         } catch (Exception e) {
             throw new ExternalApiException("이미지 글자 인식 서비스에 잠시 문제가 있어요. 잠시 후 다시 시도해 주세요.", e);
         }
+    }
+
+    // 화면 캡처 잡음 한 덩어리: 시간(오후 3:24, 12:30 PM), 배터리(85%), 통신(LTE, 5G, Wi-Fi), 숫자 1~2자리(안 읽은 수), 기호만
+    private static final Pattern NOISE_TOKEN = Pattern.compile(
+            "^(오전|오후|AM|PM|\\d{1,2}:\\d{2}|\\d{1,3}%|VoLTE|LTE\\+?|[2-5]G\\+?|Wi-?Fi|\\d{1,2}|[^\\p{L}\\p{N}]+)$",
+            Pattern.CASE_INSENSITIVE);
+
+    /**
+     * 상태표시줄 시간·배터리, 말풍선 옆 시각, 안 읽은 수처럼 잡음으로만 이뤄진 줄을 뺀다.
+     * 줄에 글자가 하나라도 섞여 있으면(예: "오후 3:24 국민은행") 그대로 둔다.
+     */
+    static String removeScreenNoise(String text) {
+        if (text == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (String line : text.split("\\r?\\n")) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || isNoiseLine(trimmed)) continue;
+            if (sb.length() > 0) sb.append("\n");
+            sb.append(trimmed);
+        }
+        return sb.toString();
+    }
+
+    private static boolean isNoiseLine(String line) {
+        for (String token : line.split("\\s+")) {
+            if (!NOISE_TOKEN.matcher(token).matches()) return false;
+        }
+        return true;
     }
 }

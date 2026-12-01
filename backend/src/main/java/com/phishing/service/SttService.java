@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ public class SttService {
     private final ApiUsageLimiter apiUsageLimiter;
 
     private static final int CHUNK_SECONDS = 50; // 네이버 STT 제한 60초보다 여유있게 50초
+    private static final int FFMPEG_TIMEOUT_SECONDS = 60; // 변환이 멈추면 요청이 끝없이 걸려 있지 않게
 
     // 외부에서 호출하는 메인 메서드 - 자동 분할 후 STT 변환
     public String transcribeAudio(MultipartFile file) {
@@ -48,14 +50,14 @@ public class SttService {
             file.transferTo(inputPath.toFile());
 
             // 2. FFmpeg로 50초 단위 분할
-            List<File> chunks = splitAudio(inputPath.toFile(), tempDir, ext);
+            List<File> chunks = splitAudio(inputPath.toFile(), tempDir);
 
             // 3. 각 조각 STT 변환 후 합치기 (말소리가 없으면 빈 문자열 → 호출한 쪽에서 AI로 보내지 않음)
             StringBuilder result = new StringBuilder();
             for (File chunk : chunks) {
                 String text = callNaverStt(Files.readAllBytes(chunk.toPath()));
                 if (!text.isBlank()) {
-                    if (result.length() > 0) result.append(" ");
+                    if (result.length() > 0) result.append("\n"); // 50초 조각마다 줄을 나눠 읽기 쉽게
                     result.append(text.trim());
                 }
             }
@@ -72,21 +74,29 @@ public class SttService {
         }
     }
 
-    // FFmpeg로 오디오를 CHUNK_SECONDS 단위로 분할
-    private List<File> splitAudio(File input, Path tempDir, String ext) throws Exception {
-        String outputPattern = tempDir.resolve("chunk_%03d" + ext).toString();
+    // FFmpeg로 오디오를 16kHz 모노 wav로 바꾸면서 CHUNK_SECONDS 단위로 분할
+    // (예전 "-c copy"는 원본 형식 그대로 잘라서 m4a 등은 조각이 깨지거나 첫 조각에만 헤더가 붙었음.
+    //  16kHz 모노는 전화 음성 인식에 맞는 형식이고, 50초 조각이 약 1.6MB라 네이버 제한 안에 듦)
+    private List<File> splitAudio(File input, Path tempDir) throws Exception {
+        String outputPattern = tempDir.resolve("chunk_%03d.wav").toString();
 
         ProcessBuilder pb = new ProcessBuilder(
-                "ffmpeg", "-i", input.getAbsolutePath(),
+                "ffmpeg", "-hide_banner", "-loglevel", "error",
+                "-i", input.getAbsolutePath(),
+                "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le",
                 "-f", "segment",
                 "-segment_time", String.valueOf(CHUNK_SECONDS),
-                "-c", "copy",
                 "-y",
                 outputPattern
         );
         pb.redirectErrorStream(true);
+        // FFmpeg 출력을 읽지 않으면 출력 버퍼가 차서 FFmpeg가 멈출 수 있어 버린다
+        pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
         Process process = pb.start();
-        process.waitFor();
+        if (!process.waitFor(FFMPEG_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new IllegalStateException("FFmpeg 변환 시간 초과");
+        }
 
         // 생성된 chunk 파일들을 이름순으로 정렬해서 반환
         File[] chunks = tempDir.toFile().listFiles(f -> f.getName().startsWith("chunk_"));
