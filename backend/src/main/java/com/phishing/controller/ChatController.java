@@ -57,21 +57,23 @@ public class ChatController {
 
     // (C) 대화 이력 조회 응답 (riskLevel 추가)
     @GetMapping("/{sessionId}/history")
-    public ResponseEntity<Map<String, Object>> getHistory(@PathVariable String sessionId) {
+    public ResponseEntity<Map<String, Object>> getHistory(@PathVariable String sessionId, Authentication authentication) {
+        Long userId = Long.parseLong(authentication.getName());
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("message", "성공했습니다");
-        response.put("data", chatService.getHistoryWithRiskLevel(sessionId));
+        response.put("data", chatService.getHistoryWithRiskLevel(sessionId, userId));
 
         return ResponseEntity.ok(response);
     }
 
     // 채팅 메시지 피드백 (도움됨/안됨)
     @PostMapping("/feedback")
-    public ResponseEntity<Map<String, Object>> feedback(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<Map<String, Object>> feedback(@RequestBody Map<String, Object> body, Authentication authentication) {
+        Long userId = Long.parseLong(authentication.getName());
         Long chatMessageId = Long.valueOf(body.get("chatMessageId").toString());
         boolean isHelpful = Boolean.parseBoolean(body.get("isHelpful").toString());
-        chatService.saveFeedback(chatMessageId, isHelpful);
+        chatService.saveFeedback(chatMessageId, isHelpful, userId);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);

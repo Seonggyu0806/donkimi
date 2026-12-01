@@ -1,5 +1,8 @@
 package com.phishing.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
@@ -13,9 +16,19 @@ public class UserDto {
     public static class JoinRequest {
         // 회원가입 요청 DTO
         // POST /api/v1/users 요청 바디
+        // 웹 화면 검사와 별개로 서버에서도 검사 (API를 직접 호출하는 경우 대비)
 
+        @NotBlank(message = "이메일을 입력해 주세요.")
+        @Email(message = "올바른 이메일 형식이 아닙니다.")
+        @Size(max = 100, message = "이메일은 100자 이하여야 합니다.")
         private String email;       // 이메일
+
+        @NotBlank(message = "비밀번호를 입력해 주세요.")
+        @Size(min = 8, max = 64, message = "비밀번호는 8자 이상 64자 이하여야 합니다.")
         private String password;    // 비밀번호
+
+        @NotBlank(message = "닉네임을 입력해 주세요.")
+        @Size(max = 20, message = "닉네임은 20자 이하여야 합니다.")
         private String nickname;    // 닉네임
     }
 
@@ -25,7 +38,10 @@ public class UserDto {
         // 로그인 요청 DTO
         // POST /api/v1/users/login 요청 바디
 
+        @NotBlank(message = "이메일을 입력해 주세요.")
         private String email;       // 이메일
+
+        @NotBlank(message = "비밀번호를 입력해 주세요.")
         private String password;    // 비밀번호
     }
 

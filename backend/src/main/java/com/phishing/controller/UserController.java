@@ -4,6 +4,7 @@ import com.phishing.dto.UserDto;
 import com.phishing.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,8 @@ public class UserController {
     @PostMapping                            // POST /api/v1/users
     @Operation(summary = "회원가입", description = "이메일과 비밀번호로 회원가입합니다")
     // Swagger에서 보여줄 API 설명
-    public ResponseEntity<Map<String, Object>> join(@RequestBody UserDto.JoinRequest request) {
+    public ResponseEntity<Map<String, Object>> join(@Valid @RequestBody UserDto.JoinRequest request) {
+        // @Valid = JoinRequest의 검사 규칙(@NotBlank, @Email, @Size)을 통과해야 아래 코드가 실행됨
         // @RequestBody = 요청 바디의 JSON을 JoinRequest 객체로 변환
         // ResponseEntity = HTTP 상태 코드와 응답 바디를 함께 반환
 
@@ -33,7 +35,7 @@ public class UserController {
 
     @PostMapping("/login")                  // POST /api/v1/users/login
     @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody UserDto.LoginRequest request) {
+    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody UserDto.LoginRequest request) {
 
         UserDto.LoginResponse response = userService.login(request);
         return ResponseEntity.ok(success("로그인 성공했습니다", response));
