@@ -1,5 +1,6 @@
 package com.phishing.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -19,12 +20,19 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class SttService {
 
     @Value("${naver.stt.client.id}")
     private String CLIENT_ID;
     @Value("${naver.stt.client.secret}")
     private String CLIENT_SECRET;
+
+    // 네이버 STT는 유료라 하루 호출(조각) 상한을 둔다 (Render 환경변수 NAVER_STT_DAILY_LIMIT로 변경)
+    @Value("${naver.stt.daily-limit}")
+    private int dailyLimit;
+
+    private final ApiUsageLimiter apiUsageLimiter;
 
     private static final int CHUNK_SECONDS = 50; // 네이버 STT 제한 60초보다 여유있게 50초
 
@@ -58,6 +66,8 @@ public class SttService {
             }
             return result.length() > 0 ? result.toString() : "음성에서 텍스트를 추출할 수 없습니다.";
 
+        } catch (ApiUsageLimiter.DailyLimitExceededException e) {
+            throw e;    // 하루 상한 초과는 삼키지 않고 위로 올려 429 안내로 처리
         } catch (Exception e) {
             e.printStackTrace();
             return "음성 분석 중 오류가 발생했습니다: " + e.getMessage();
@@ -95,6 +105,8 @@ public class SttService {
 
     // 네이버 STT API 호출
     private String callNaverStt(byte[] audioBytes) {
+        // 조각마다 1회로 센다. 상한을 넘으면 네이버를 부르지 않음 (try 밖에서 검사해 예외가 삼켜지지 않게)
+        apiUsageLimiter.acquire("NAVER_STT", dailyLimit);
         try {
             String apiUrl = "https://naveropenapi.apigw.ntruss.com/recog/v1/stt?lang=Kor";
 

@@ -54,9 +54,11 @@ google:
 openai:
   api:
     key: ${OPENAI_API_KEY:PLACEHOLDER}
+  daily-limit: ${OPENAI_DAILY_LIMIT:200} # 하루 AI 호출 상한 (URL·이미지·음성·챗봇 합계)
 
 naver:
   stt:
     client:
       id: ${NAVER_STT_CLIENT_ID:PLACEHOLDER}
       secret: ${NAVER_STT_CLIENT_SECRET:PLACEHOLDER}
+    daily-limit: ${NAVER_STT_DAILY_LIMIT:60} # 하루 STT 호출 상한 (50초 조각 단위, 약 50분 분량)

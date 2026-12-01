@@ -27,6 +27,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;  // 비밀번호 암호화용
     private final JwtUtil jwtUtil;  // JWT 토큰 생성용
     private final GoogleAuthService googleAuthService; // 구글 ID 토큰 검증용
+    private final LoginAttemptService loginAttemptService; // 로그인 시도 횟수 제한
 
     // 탈퇴 시 연관 데이터 정리용
     private final BlockedNumberRepository blockedNumberRepository;
@@ -63,10 +64,16 @@ public class UserService {
     // 로그인
     public UserDto.LoginResponse login(UserDto.LoginRequest request) {
 
-        // 이메일로 유저 찾기
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("이메일 또는 비밀번호가 틀렸습니다"));
-        // 없으면 예외 발생
+        // 무차별 대입 방지: 이 이메일이 잠겨 있으면 비밀번호를 확인하지 않고 거절
+        String attemptKey = "user:" + request.getEmail();
+        loginAttemptService.checkNotLocked(attemptKey);
+
+        // 이메일로 유저 찾기 (없는 이메일도 실패로 센다)
+        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
+        if (user == null) {
+            loginAttemptService.recordFailure(attemptKey);
+            throw new IllegalArgumentException("이메일 또는 비밀번호가 틀렸습니다");
+        }
 
         // 소셜 계정은 임의의(추측불가) 비밀번호가 저장돼 있어 일반 로그인이 불가능함 — 안내 메시지로 구분
         if (!"LOCAL".equals(user.getProvider())) {
@@ -75,9 +82,11 @@ public class UserService {
 
         // 비밀번호 확인
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            loginAttemptService.recordFailure(attemptKey);
             throw new IllegalArgumentException("이메일 또는 비밀번호가 틀렸습니다");
             // 비밀번호 틀리면 예외 발생
         }
+        loginAttemptService.recordSuccess(attemptKey);
 
         // JWT 토큰 생성
         String accessToken = jwtUtil.generateToken(user.getId(), "USER");

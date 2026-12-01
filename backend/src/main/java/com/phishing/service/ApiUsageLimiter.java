@@ -36,8 +36,21 @@ public class ApiUsageLimiter {
 
     /** 오늘 상한을 다 쓴 경우 */
     public static class DailyLimitExceededException extends RuntimeException {
+        private final String apiName;
+
         public DailyLimitExceededException(String apiName, int dailyLimit) {
             super(apiName + " 하루 사용 한도(" + dailyLimit + "회)를 초과했습니다.");
+            this.apiName = apiName;
+        }
+
+        /** 사용자에게 보여줄 기능 이름 (예: VISION_OCR → 이미지 분석) */
+        public String featureName() {
+            return switch (apiName) {
+                case "VISION_OCR" -> "이미지 분석";
+                case "NAVER_STT" -> "음성 분석";
+                case "OPENAI" -> "AI 분석";
+                default -> "분석";
+            };
         }
     }
 }

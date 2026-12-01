@@ -31,15 +31,19 @@ public class AdminService {
     private final PhoneReportRepository phoneReportRepository;
     private final UserRepository userRepository;
     private final UrlAnalysisRepository urlAnalysisRepository;
+    private final LoginAttemptService loginAttemptService; // 로그인 시도 횟수 제한
 
-    // 관리자 로그인
+    // 관리자 로그인 (일반 로그인과 같은 시도 제한 적용)
     public AdminDto.LoginResponse login(AdminDto.LoginRequest request) {
-        Admin admin = adminRepository.findByAdminId(request.getAdminId())
-                .orElseThrow(() -> new IllegalArgumentException("아이디 또는 비밀번호가 틀렸습니다"));
+        String attemptKey = "admin:" + request.getAdminId();
+        loginAttemptService.checkNotLocked(attemptKey);
 
-        if (!passwordEncoder.matches(request.getPassword(), admin.getPassword())) {
+        Admin admin = adminRepository.findByAdminId(request.getAdminId()).orElse(null);
+        if (admin == null || !passwordEncoder.matches(request.getPassword(), admin.getPassword())) {
+            loginAttemptService.recordFailure(attemptKey);
             throw new IllegalArgumentException("아이디 또는 비밀번호가 틀렸습니다");
         }
+        loginAttemptService.recordSuccess(attemptKey);
 
         String accessToken = jwtUtil.generateToken(admin.getId(), "ADMIN");
         return new AdminDto.LoginResponse(accessToken, admin.getAdminId());

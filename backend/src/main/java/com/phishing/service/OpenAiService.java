@@ -1,5 +1,6 @@
 package com.phishing.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -14,10 +15,17 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class OpenAiService {
 
     @Value("${openai.api.key}")
     private String OPENAI_API_KEY;
+
+    // OpenAI는 유료라 하루 호출 상한을 둔다 (URL·이미지·음성·챗봇 합계, Render 환경변수 OPENAI_DAILY_LIMIT로 변경)
+    @Value("${openai.daily-limit}")
+    private int dailyLimit;
+
+    private final ApiUsageLimiter apiUsageLimiter;
     private static final String API_URL = "https://api.openai.com/v1/chat/completions";
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -100,6 +108,8 @@ public class OpenAiService {
     }
 
     private String call(String systemPrompt, String userPrompt) {
+        // 상한을 넘으면 OpenAI를 부르지 않고 예외 (try 밖에서 검사해 오류 문구로 삼켜지지 않게)
+        apiUsageLimiter.acquire("OPENAI", dailyLimit);
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
