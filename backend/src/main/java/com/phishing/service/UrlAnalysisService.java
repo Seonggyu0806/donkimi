@@ -153,12 +153,7 @@ public class UrlAnalysisService {
     }
 
     private String parsePhishingType(String text) {
-        if (text == null) return "기타";
-        if (text.contains("스미싱")) return "스미싱";
-        if (text.contains("파밍")) return "파밍";
-        if (text.contains("보이스피싱") || text.contains("보이스 피싱")) return "보이스피싱";
-        if (text.contains("피싱")) return "피싱";
-        return "기타";
+        return AiResultParser.phishingType(text); // '피싱 종류:' 줄만 읽음
     }
 
     private String parseRecommendation(String text) {
@@ -201,20 +196,7 @@ public class UrlAnalysisService {
     }
 
     private String parseRiskLevel(String aiResult) {
-        if (aiResult == null) return "MEDIUM";
-        // "위험도: CRITICAL" 형식을 우선 파싱
-        if (aiResult.contains("위험도: CRITICAL") || aiResult.contains("위험도:CRITICAL")) return "CRITICAL";
-        if (aiResult.contains("위험도: HIGH") || aiResult.contains("위험도:HIGH")) return "HIGH";
-        if (aiResult.contains("위험도: MEDIUM") || aiResult.contains("위험도:MEDIUM")) return "MEDIUM";
-        if (aiResult.contains("위험도: LOW") || aiResult.contains("위험도:LOW")) return "LOW";
-        if (aiResult.contains("위험도: SAFE") || aiResult.contains("위험도:SAFE")) return "SAFE";
-        // 폴백: 단어 자체로 판단
-        String upper = aiResult.toUpperCase();
-        if (upper.contains("CRITICAL")) return "CRITICAL";
-        if (upper.contains("HIGH")) return "HIGH";
-        if (upper.contains("SAFE")) return "SAFE";
-        if (upper.contains("LOW")) return "LOW";
-        return "MEDIUM";
+        return AiResultParser.riskLevel(aiResult); // '위험도:' 줄만 읽음
     }
 
     // 4. [기존 기능] 평가 통계 계산해서 가져오기

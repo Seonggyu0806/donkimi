@@ -117,21 +117,10 @@ public class VoiceAnalysisService {
     }
 
     private String parseRiskLevel(String text) {
-        if (text == null) return "MEDIUM";
-        String upper = text.toUpperCase();
-        if (upper.contains("CRITICAL") || upper.contains("매우 위험")) return "CRITICAL";
-        if (upper.contains("HIGH") || upper.contains("높은")) return "HIGH";
-        if (upper.contains("LOW") || upper.contains("낮은")) return "LOW";
-        if (upper.contains("SAFE") || upper.contains("안전")) return "SAFE";
-        return "MEDIUM";
+        return AiResultParser.riskLevel(text); // '위험도:' 줄만 읽음
     }
 
     private String parsePhishingType(String text) {
-        if (text == null) return "기타";
-        if (text.contains("보이스피싱") || text.contains("보이스 피싱")) return "보이스 피싱";
-        if (text.contains("스미싱")) return "스미싱";
-        if (text.contains("파밍")) return "파밍";
-        if (text.contains("피싱")) return "피싱";
-        return "기타";
+        return AiResultParser.phishingType(text); // '피싱 종류:' 줄만 읽음
     }
 }
