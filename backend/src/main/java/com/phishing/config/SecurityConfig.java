@@ -40,6 +40,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/index.html",
+                                "/api/v1/health",
                                 "/api/v1/phishing/**",
                                 "/api/v1/analysis/url",
                                 "/api/v1/analysis/image",
