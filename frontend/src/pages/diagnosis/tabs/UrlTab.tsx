@@ -4,7 +4,7 @@ import { analyzeUrl } from '@/api/phishing'
 import type { PhishingAnalyzeResult } from '@/types/api'
 import DiagnosisChatInterface from '../components/DiagnosisChatInterface'
 import AnalyzingCard from '../components/AnalyzingCard'
-import { riskLabel, riskPercent, generateSessionId } from '@/lib/utils'
+import { riskLabel, riskPercent, generateSessionId, serverErrorMessage } from '@/lib/utils'
 
 function buildInitialMessage(url: string, result: PhishingAnalyzeResult): string {
   const flags: string[] = []
@@ -51,8 +51,8 @@ export default function UrlTab() {
       } else {
         setError(res.message || '분석에 실패했습니다.')
       }
-    } catch {
-      setError('서버와 연결할 수 없습니다. 잠시 후 다시 시도해주세요.')
+    } catch (err) {
+      setError(serverErrorMessage(err, '서버와 연결할 수 없습니다. 잠시 후 다시 시도해주세요.'))
     } finally {
       setLoading(false)
     }

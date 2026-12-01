@@ -5,6 +5,8 @@
 // riskLabel      : 진단 결과 메시지용 위험 등급 한글 라벨 (4개 탭 공용)
 // riskPercent    : 위험 등급별 피싱 확률 문자열
 // generateSessionId : 탭별 고유 세션 ID 생성
+// serverErrorMessage : 요청 실패 시 서버가 보낸 안내 메시지(없으면 기본 문구)
+import axios from 'axios'
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import type { RiskLevel } from '@/types/api'
@@ -61,4 +63,13 @@ export function getRiskLevelByReportCount(count: number): RiskLevel {
 // 탭별 고유 세션 ID 생성 (prefix: 'url' | 'phone' | 'image' | 'voice')
 export function generateSessionId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+// 요청이 실패했을 때 서버가 보낸 안내 메시지를 꺼낸다
+// (예: 429 "오늘 이미지 분석 한도를 다 썼어요…"). 서버 응답이 없으면(연결 실패) 기본 문구.
+export function serverErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError<{ message?: string }>(err)) {
+    return err.response?.data?.message ?? fallback
+  }
+  return fallback
 }

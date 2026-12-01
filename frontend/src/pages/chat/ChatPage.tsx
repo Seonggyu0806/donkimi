@@ -8,7 +8,7 @@ import RiskBadge from '@/components/common/RiskBadge'
 import RichText from '@/components/common/RichText'
 import type { RiskLevel } from '@/types/api'
 import type { UIMessage } from '@/types/chat'
-import { cn } from '@/lib/utils'
+import { cn, serverErrorMessage } from '@/lib/utils'
 import { useFeedback } from '@/hooks/useFeedback'
 
 export default function ChatPage() {
@@ -92,10 +92,10 @@ export default function ChatPage() {
           // riskLevel은 최초 분석 결과로 고정 — 채팅 응답으로 덮어쓰지 않음
         )
       }
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { id: `assistant-err-${Date.now()}`, role: 'assistant', content: '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' },
+        { id: `assistant-err-${Date.now()}`, role: 'assistant', content: serverErrorMessage(err, '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.') },
       ])
     } finally {
       setLoading(false)
