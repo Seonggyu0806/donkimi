@@ -77,20 +77,4 @@ public class UrlAnalysisController {
         response.put("data", historyList);
         return ResponseEntity.ok(response);
     }
-
-    // 🛠️ 껍데기 테스트용 임시 API
-    @GetMapping("/analysis/history/test")
-    public ResponseEntity<AnalysisHistoryResponseDto> testDto() {
-        AnalysisHistoryResponseDto dummyData = AnalysisHistoryResponseDto.builder()
-                .id(2L)
-                .type("IMAGE")
-                .target("screenshot_0312.png")
-                .riskLevel("CRITICAL")
-                .riskScore(null)
-                .phishingType("스미싱")
-                .analyzedAt("2026-03-12 11:02:10")
-                .build();
-
-        return ResponseEntity.ok(dummyData);
-    }
 }
