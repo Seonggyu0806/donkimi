@@ -20,6 +20,8 @@ public class VoiceAnalysisService {
     private final OpenAiService openAiService;
     private final UrlAnalysisRepository urlAnalysisRepository;
 
+    static final String NO_SPEECH_MESSAGE = "음성에서 말소리를 인식하지 못했어요. 통화 녹음 파일이 맞는지 확인해 주세요.";
+
     // 여러 통화 파일을 합쳐서 AI에게 한 번에 분석
     public Map<String, Object> analyzeVoices(List<MultipartFile> audioFiles, Long userId) {
         if (audioFiles == null || audioFiles.isEmpty()) {
@@ -33,8 +35,9 @@ public class VoiceAnalysisService {
         List<String> fileNames = new ArrayList<>();
         for (int i = 0; i < audioFiles.size(); i++) {
             MultipartFile file = audioFiles.get(i);
+            // STT 실패는 예외로 올라오므로(→ 503) 여기서는 말소리가 없는 빈 결과만 건너뜀
             String text = sttService.transcribeAudio(file);
-            if (text != null && !text.startsWith("오류:") && !text.contains("오류가 발생했습니다")) {
+            if (text != null && !text.isBlank()) {
                 if (combinedText.length() > 0) combinedText.append("\n---\n");
                 combinedText.append("[통화 ").append(i + 1).append("]\n").append(text);
             }
@@ -43,7 +46,7 @@ public class VoiceAnalysisService {
 
         if (combinedText.length() == 0) {
             Map<String, Object> error = new HashMap<>();
-            error.put("error", "모든 음성 파일 변환에 실패했습니다. 60초 이하의 파일만 분석할 수 있습니다.");
+            error.put("error", NO_SPEECH_MESSAGE);
             return error;
         }
 
@@ -82,8 +85,8 @@ public class VoiceAnalysisService {
 
         String extractedText = sttService.transcribeAudio(audioFile);
 
-        if (extractedText == null || extractedText.startsWith("오류:") || extractedText.contains("오류가 발생했습니다")) {
-            response.put("error", extractedText != null ? extractedText : "STT 변환 중 오류가 발생했습니다.");
+        if (extractedText == null || extractedText.isBlank()) {
+            response.put("error", NO_SPEECH_MESSAGE);
             return response;
         }
 

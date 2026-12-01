@@ -64,17 +64,17 @@ public class OcrService {
             Map<String, Object> body = response.getBody();
             List<Map<String, Object>> responses = (List<Map<String, Object>>) body.get("responses");
 
-            // 만약 사진에 글자가 아예 없다면? 방어 로직!
+            // 사진에 글자가 아예 없으면 빈 문자열 (안내 문구를 돌려주면 그 문구가 AI 분석으로 넘어감)
             if (responses.isEmpty() || !responses.get(0).containsKey("fullTextAnnotation")) {
-                return "사진에서 인식된 글자가 없습니다.";
+                return "";
             }
 
             Map<String, Object> fullTextAnnotation = (Map<String, Object>) responses.get(0).get("fullTextAnnotation");
-            return (String) fullTextAnnotation.get("text");
+            String text = (String) fullTextAnnotation.get("text");
+            return text != null ? text : "";
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return "이미지 분석 중 오류가 발생했습니다. API 키를 확인해주세요!";
+            throw new ExternalApiException("이미지 글자 인식 서비스에 잠시 문제가 있어요. 잠시 후 다시 시도해 주세요.", e);
         }
     }
 }

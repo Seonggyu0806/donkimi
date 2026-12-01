@@ -50,27 +50,22 @@ public class SttService {
             // 2. FFmpeg로 50초 단위 분할
             List<File> chunks = splitAudio(inputPath.toFile(), tempDir, ext);
 
-            // 3. 분할 없이 한 조각이면 그냥 바로 STT
-            if (chunks.size() == 1) {
-                return callNaverStt(Files.readAllBytes(chunks.get(0).toPath()));
-            }
-
-            // 4. 각 조각 STT 변환 후 합치기
+            // 3. 각 조각 STT 변환 후 합치기 (말소리가 없으면 빈 문자열 → 호출한 쪽에서 AI로 보내지 않음)
             StringBuilder result = new StringBuilder();
             for (File chunk : chunks) {
                 String text = callNaverStt(Files.readAllBytes(chunk.toPath()));
-                if (text != null && !text.isBlank()) {
+                if (!text.isBlank()) {
                     if (result.length() > 0) result.append(" ");
-                    result.append(text);
+                    result.append(text.trim());
                 }
             }
-            return result.length() > 0 ? result.toString() : "음성에서 텍스트를 추출할 수 없습니다.";
+            return result.toString();
 
-        } catch (ApiUsageLimiter.DailyLimitExceededException e) {
-            throw e;    // 하루 상한 초과는 삼키지 않고 위로 올려 429 안내로 처리
+        } catch (ApiUsageLimiter.DailyLimitExceededException | ExternalApiException e) {
+            throw e;    // 하루 상한(429)·외부 API 실패(503)는 삼키지 않고 위로 올림
         } catch (Exception e) {
-            e.printStackTrace();
-            return "음성 분석 중 오류가 발생했습니다: " + e.getMessage();
+            // 파일 저장·FFmpeg 분할 실패 등
+            throw new ExternalApiException("음성 변환 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.", e);
         } finally {
             // 5. 임시 파일 정리
             if (tempDir != null) deleteTempDir(tempDir.toFile());
@@ -119,17 +114,17 @@ public class SttService {
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<Map> response = restTemplate.postForEntity(apiUrl, requestEntity, Map.class);
 
-            return (String) response.getBody().get("text");
+            Object text = response.getBody() != null ? response.getBody().get("text") : null;
+            return text != null ? text.toString() : "";
 
         } catch (org.springframework.web.client.HttpClientErrorException e) {
             if (e.getStatusCode().value() == 413) {
                 return ""; // 분할했는데도 크면 해당 조각은 스킵
             }
-            e.printStackTrace();
-            return "";
+            throw new ExternalApiException("음성 인식 서비스에 잠시 문제가 있어요. 잠시 후 다시 시도해 주세요.", e);
         } catch (Exception e) {
-            e.printStackTrace();
-            return "";
+            // 조용히 ""를 돌려주면 '말소리 없음'과 구분되지 않아 예외로 올림
+            throw new ExternalApiException("음성 인식 서비스에 잠시 문제가 있어요. 잠시 후 다시 시도해 주세요.", e);
         }
     }
 

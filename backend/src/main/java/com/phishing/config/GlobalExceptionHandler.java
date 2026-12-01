@@ -1,6 +1,7 @@
 package com.phishing.config;
 
 import com.phishing.service.ApiUsageLimiter;
+import com.phishing.service.ExternalApiException;
 import com.phishing.service.LoginAttemptService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,6 +57,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleDailyLimit(ApiUsageLimiter.DailyLimitExceededException e) {
         return error(HttpStatus.TOO_MANY_REQUESTS,
                 "오늘 " + e.featureName() + " 한도를 다 썼어요. 내일 다시 시도해 주세요.");
+    }
+
+    // 외부 API(OCR·STT·OpenAI) 실패 → 503 (실패 문구가 분석 결과로 저장되지 않게 예외로 올라옴)
+    @ExceptionHandler(ExternalApiException.class)
+    public ResponseEntity<Map<String, Object>> handleExternalApi(ExternalApiException e) {
+        if (e.getCause() != null) e.getCause().printStackTrace();
+        return error(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     // 로그인 시도 횟수 초과로 잠김 → 429

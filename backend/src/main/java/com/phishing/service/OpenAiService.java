@@ -134,8 +134,8 @@ public class OpenAiService {
             return (String) message.get("content");
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return "AI 분석 중 오류가 발생했습니다: " + e.getMessage();
+            // 실패 문구를 결과처럼 돌려주면 위험도 MEDIUM으로 이력에 저장되므로 예외로 올림 → 503 안내
+            throw new ExternalApiException("AI 분석 서비스에 잠시 문제가 있어요. 잠시 후 다시 시도해 주세요.", e);
         }
     }
 }

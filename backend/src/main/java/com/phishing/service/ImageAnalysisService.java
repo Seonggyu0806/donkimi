@@ -85,7 +85,7 @@ public class ImageAnalysisService {
         String extractedText = ocrService.extractTextFromImage(imageFile);
 
         if (extractedText == null || extractedText.trim().isEmpty()) {
-            response.put("error", "사진에서 글자를 찾을 수 없거나 구글 비전 API 오류가 발생했습니다.");
+            response.put("error", "사진에서 글자를 찾을 수 없습니다.");
             return response;
         }
 
