@@ -125,7 +125,7 @@ export default function ChatScreen() {
     try {
       const meta =
         firstSend.current && (params.type || params.riskLevel)
-          ? { type: params.type ?? 'chat', riskLevel: params.riskLevel ?? 'MEDIUM' }
+          ? { type: params.type ?? 'chat', riskLevel: params.riskLevel ?? 'MEDIUM', context: params.summary }
           : undefined;
       firstSend.current = false;
       const res = await sendChat(sessionId, text, meta);

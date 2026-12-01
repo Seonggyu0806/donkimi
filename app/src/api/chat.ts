@@ -38,10 +38,11 @@ export async function getConversationHistory(sessionId: string): Promise<Convers
 }
 
 // AI 챗봇 상담 (인증 필요). meta는 진단 후 첫 메시지에 진단 종류·위험도를 세션에 저장하는 용도.
+// context(진단 결과 요약)는 새 세션이면 서버가 대화 첫 메시지로 저장 → AI가 무엇을 진단했는지 알고 답함
 export async function sendChat(
   sessionId: string,
   message: string,
-  meta?: { type?: string; riskLevel?: string; preview?: string },
+  meta?: { type?: string; riskLevel?: string; preview?: string; context?: string },
 ): Promise<ChatResponse> {
   const res = await apiClient.post('/chat', {
     sessionId,
@@ -49,6 +50,7 @@ export async function sendChat(
     type: meta?.type ?? 'chat',
     riskLevel: meta?.riskLevel ?? 'MEDIUM',
     preview: meta?.preview ?? message.slice(0, 20),
+    context: meta?.context,
   });
   return res.data.data as ChatResponse;
 }

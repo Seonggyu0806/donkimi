@@ -91,7 +91,8 @@ export default function UrlScreen() {
                   params: {
                     type: 'url',
                     riskLevel: result.riskLevel,
-                    summary: `[URL 진단 결과] 위험도 ${risk.label} (${result.riskScore}점)\n유형: ${result.phishingType}\n${result.recommendation}`,
+                    // 분석한 URL과 AI 설명까지 넣어야 챗봇이 "이 링크"가 무엇인지 앎
+                    summary: `[URL 진단 결과] ${url.trim()}\n위험도 ${risk.label} (${result.riskScore}점)\n유형: ${result.phishingType}\n${result.detectedKeywords}`,
                   },
                 })
               }
