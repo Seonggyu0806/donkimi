@@ -80,9 +80,10 @@ public class OcrService {
         }
     }
 
-    // 화면 캡처 잡음 한 덩어리: 시간(오후 3:24, 12:30 PM), 배터리(85%), 통신(LTE, 5G, Wi-Fi), 숫자 1~2자리(안 읽은 수), 기호만
+    // 화면 캡처 잡음 한 덩어리: 시간(오후 3:24, 오후3:24, 12:30 PM), 배터리(85%), 통신(LTE, 5G, Wi-Fi),
+    // 숫자 1~2자리(안 읽은 수), 영문 한 글자(검색 돋보기 "Q" 같은 아이콘), 기호만
     private static final Pattern NOISE_TOKEN = Pattern.compile(
-            "^(오전|오후|AM|PM|\\d{1,2}:\\d{2}|\\d{1,3}%|VoLTE|LTE\\+?|[2-5]G\\+?|Wi-?Fi|\\d{1,2}|[^\\p{L}\\p{N}]+)$",
+            "^(오전|오후|AM|PM|(오전|오후)?\\d{1,2}:\\d{2}|\\d{1,3}%|VoLTE|LTE\\+?|[2-5]G\\+?|Wi-?Fi|\\d{1,2}|[A-Za-z]|[^\\p{L}\\p{N}]+)$",
             Pattern.CASE_INSENSITIVE);
 
     /**

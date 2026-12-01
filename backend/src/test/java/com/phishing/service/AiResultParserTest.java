@@ -40,6 +40,13 @@ class AiResultParserTest {
     }
 
     @Test
+    @DisplayName("피싱 종류 '메신저피싱'(가족·지인 사칭)을 읽는다")
+    void messengerPhishing_isParsed() {
+        assertThat(AiResultParser.phishingType("위험도: CRITICAL\n피싱 종류: 메신저피싱")).isEqualTo("메신저피싱");
+        assertThat(AiResultParser.phishingType("피싱 종류: 메신저 피싱")).isEqualTo("메신저피싱");
+    }
+
+    @Test
     @DisplayName("형식 줄이 없으면 MEDIUM·기타로 판단을 보류한다")
     void missingLines_fallBack() {
         String ai = "AI 분석 중 오류가 발생했습니다: 401 Unauthorized";

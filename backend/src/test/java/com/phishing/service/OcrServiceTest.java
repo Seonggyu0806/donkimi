@@ -33,6 +33,22 @@ class OcrServiceTest {
     }
 
     @Test
+    @DisplayName("붙어 쓴 시간(오후5:26)과 채팅방 상단 아이콘(Q ≡)도 뺀다 (실제 카카오톡 캡처에서 남았던 잡음)")
+    void removesAttachedTimeAndHeaderIcons() {
+        String ocr = """
+                ←우리딸
+                Q ≡
+                알았어.
+                오후5:26
+                엄마 주민등록증 사진 보내주면 신청해볼게
+                """;
+        assertThat(OcrService.removeScreenNoise(ocr)).isEqualTo("""
+                ←우리딸
+                알았어.
+                엄마 주민등록증 사진 보내주면 신청해볼게""");
+    }
+
+    @Test
     @DisplayName("잡음 토큰이 섞여 있어도 글자가 있는 줄은 그대로 둔다")
     void keepsLinesWithRealText() {
         String ocr = "12:30 PM 5G\n오후 3:24 국민은행\n고객님 계좌가 100% 정지됩니다";

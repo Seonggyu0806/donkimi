@@ -65,6 +65,7 @@ public final class AiResultParser {
         Matcher m = TYPE_LINE.matcher(aiResult);
         if (!m.find()) return "기타";
         String value = m.group(1).trim();
+        if (value.contains("메신저")) return "메신저피싱";   // 가족·지인 사칭 (카톡 등)
         if (value.contains("보이스")) return "보이스피싱";
         if (value.contains("스미싱")) return "스미싱";
         if (value.contains("파밍")) return "파밍";
