@@ -58,7 +58,7 @@ public class ImageAnalysisService {
         response.put("detectedKeywords", extractKeywords(extractedText));
         response.put("riskLevel", riskLevel);
         response.put("phishingType", phishingType);
-        response.put("message", aiResult);
+        response.put("message", AiResultParser.body(aiResult)); // 화면용: 위험도 줄 제외 (이력에는 원문 저장)
 
         if (userId != null) {
             try {
@@ -98,7 +98,7 @@ public class ImageAnalysisService {
         response.put("detectedKeywords", extractKeywords(extractedText));
         response.put("riskLevel", riskLevel);
         response.put("phishingType", phishingType);
-        response.put("message", aiResult);
+        response.put("message", AiResultParser.body(aiResult)); // 화면용: 위험도 줄 제외 (이력에는 원문 저장)
 
         if (userId != null) {
             try {

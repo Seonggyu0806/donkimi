@@ -47,4 +47,31 @@ class AiResultParserTest {
         assertThat(AiResultParser.phishingType(ai)).isEqualTo("기타");
         assertThat(AiResultParser.riskLevel(null)).isEqualTo("MEDIUM");
     }
+
+    @Test
+    @DisplayName("'할 일:' 줄을 권고 문구로 읽고, 없으면 null")
+    void actionLine_isParsed() {
+        String ai = """
+                위험도: HIGH
+                요약: 택배사를 사칭해 링크 클릭을 유도하는 문자입니다.
+                근거:
+                - "주소지 확인 바랍니다" 문구와 단축 링크
+                **할 일**: 링크를 누르지 말고 문자를 삭제하세요.
+                피싱 종류: 스미싱
+                """;
+        assertThat(AiResultParser.action(ai)).isEqualTo("링크를 누르지 말고 문자를 삭제하세요.");
+        assertThat(AiResultParser.action("위험도: SAFE\n요약: 공식 도메인입니다.")).isNull();
+        assertThat(AiResultParser.action(null)).isNull();
+    }
+
+    @Test
+    @DisplayName("화면용 본문은 '위험도:' 줄만 빼고 나머지는 그대로 둔다")
+    void body_removesOnlyRiskLine() {
+        String ai = "**위험도**: HIGH\n요약: 사칭 문자입니다.\n할 일: 삭제하세요.\n피싱 종류: 스미싱";
+        assertThat(AiResultParser.body(ai))
+                .isEqualTo("요약: 사칭 문자입니다.\n할 일: 삭제하세요.\n피싱 종류: 스미싱");
+        // 판정은 원문으로 하므로 본문에서 위험도 줄이 빠져도 영향 없음
+        assertThat(AiResultParser.riskLevel(ai)).isEqualTo("HIGH");
+        assertThat(AiResultParser.body(null)).isEmpty();
+    }
 }

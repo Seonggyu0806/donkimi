@@ -60,7 +60,7 @@ public class UrlAnalysisService {
 
             riskLevel = parseRiskLevel(aiResult);
             phishingType = parsePhishingType(aiResult);
-            recommendation = parseRecommendation(aiResult);
+            recommendation = parseRecommendation(aiResult, riskLevel);
 
             // Safe Browsing이 악성으로 탐지하면 Google 판정을 신뢰해 최소 HIGH로 보정
             // (AI 결과가 MEDIUM이어도 Google의 악성 판정은 우선시. AI 호출 실패는 예외로 올라가 503 안내)
@@ -92,7 +92,7 @@ public class UrlAnalysisService {
         result.put("riskLevel", riskLevel);
         result.put("phishingType", phishingType);
         result.put("recommendation", recommendation);
-        result.put("detectedKeywords", aiResult);
+        result.put("detectedKeywords", AiResultParser.body(aiResult)); // 화면용: 위험도 줄 제외
         return result;
     }
 
@@ -156,12 +156,16 @@ public class UrlAnalysisService {
         return AiResultParser.phishingType(text); // '피싱 종류:' 줄만 읽음
     }
 
-    private String parseRecommendation(String text) {
-        if (text == null) return "주의하세요.";
-        if (text.contains("접속") && text.contains("중단")) return "즉시 접속을 중단하세요.";
-        if (text.contains("클릭") && (text.contains("금지") || text.contains("하지 마"))) return "링크를 클릭하지 마세요.";
-        if (text.contains("안전") || text.contains("정상")) return "안전한 URL로 판단됩니다.";
-        return "주의가 필요합니다. 개인정보를 입력하지 마세요.";
+    // AI 답변의 "할 일:" 줄을 권고 문구로 쓴다. 그 줄이 없으면 위험도로 정한 기본 문구.
+    // (예전에는 답변 전체에서 "안전" 단어를 찾아서 "안전하지 않습니다"도 "안전한 URL"로 뒤집히는 문제가 있었음)
+    private String parseRecommendation(String text, String riskLevel) {
+        String action = AiResultParser.action(text);
+        if (action != null) return action;
+        return switch (riskLevel) {
+            case "SAFE" -> "안전한 URL로 판단됩니다.";
+            case "LOW" -> "큰 위험은 없지만 개인정보 입력은 조심하세요.";
+            default -> "접속하지 말고, 이미 들어갔다면 개인정보를 입력하지 마세요.";
+        };
     }
 
     // 🌟 [신규 기능] 특정 유저의 통합 분석 이력 조회 (프론트엔드 명세서 완벽 대응)

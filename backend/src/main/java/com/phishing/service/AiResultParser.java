@@ -23,6 +23,35 @@ public final class AiResultParser {
     private static final Pattern TYPE_LINE = Pattern.compile(
             "피싱\\s*종류\\s*\\**\\s*[:：]\\s*\\**\\s*([^\\r\\n*]+)");
 
+    // "할 일: 링크를 누르지 마세요." → 줄 끝까지
+    private static final Pattern ACTION_LINE = Pattern.compile(
+            "할\\s*일\\s*\\**\\s*[:：]\\s*\\**\\s*([^\\r\\n]+)");
+
+    // 화면에 보여줄 때 뺄 줄 (위험도는 웹·앱이 "위험도: 높음"처럼 따로 보여줘서 영어 값이 중복으로 나왔음)
+    private static final Pattern META_LINE = Pattern.compile(
+            "^\\s*\\**\\s*위험도\\s*\\**\\s*[:：].*$");
+
+    /** "할 일: X" 줄의 값. 그 줄이 없으면 null */
+    public static String action(String aiResult) {
+        if (aiResult == null) return null;
+        Matcher m = ACTION_LINE.matcher(aiResult);
+        if (!m.find()) return null;
+        String value = m.group(1).replace("**", "").trim();
+        return value.isEmpty() ? null : value;
+    }
+
+    /** 화면 표시용 본문: "위험도:" 줄을 뺀 나머지 (판정은 원문으로 따로 함) */
+    public static String body(String aiResult) {
+        if (aiResult == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (String line : aiResult.split("\\r?\\n")) {
+            if (META_LINE.matcher(line).matches()) continue;
+            if (sb.length() > 0) sb.append("\n");
+            sb.append(line);
+        }
+        return sb.toString().strip();
+    }
+
     /** "위험도: X" 줄의 값. 그 줄이 없으면 판단 보류로 MEDIUM */
     public static String riskLevel(String aiResult) {
         if (aiResult == null) return "MEDIUM";
