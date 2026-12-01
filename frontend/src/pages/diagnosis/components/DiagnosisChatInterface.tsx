@@ -6,7 +6,7 @@ import RiskBadge from '@/components/common/RiskBadge'
 import RichText from '@/components/common/RichText'
 import type { RiskLevel } from '@/types/api'
 import type { UIMessage } from '@/types/chat'
-import { cn } from '@/lib/utils'
+import { cn, serverErrorMessage } from '@/lib/utils'
 import { saveChatSession, updateChatSessionMessages } from '@/lib/chatSessions'
 import { useFeedback } from '@/hooks/useFeedback'
 
@@ -75,7 +75,8 @@ export default function DiagnosisChatInterface({
 
     try {
       // 진단 직후 시작되는 세션이므로 type·riskLevel을 함께 전송 → 백엔드가 세션 메타데이터로 저장(B방식)
-      const res = await sendChat(sessionId, text, { type: diagnosisType, riskLevel })
+      // context: 분석 결과 문구 → 새 세션이면 서버가 첫 메시지로 저장해 AI가 "이 링크"가 무엇인지 앎 (이미 있는 세션이면 무시)
+      const res = await sendChat(sessionId, text, { type: diagnosisType, riskLevel, context: initialMessage })
       if (res.success && res.data) {
         setMessages((prev) => [
           ...prev,
@@ -88,10 +89,10 @@ export default function DiagnosisChatInterface({
           },
         ])
       }
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { id: `assistant-err-${Date.now()}`, role: 'assistant', content: '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' },
+        { id: `assistant-err-${Date.now()}`, role: 'assistant', content: serverErrorMessage(err, '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.') },
       ])
     } finally {
       setLoading(false)

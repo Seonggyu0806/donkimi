@@ -30,8 +30,9 @@ public class ChatController {
         String type = request.get("type");
         String riskLevel = request.get("riskLevel");
         String preview = request.get("preview");
+        String context = request.get("context"); // 첫 질문 때 함께 오는 분석 결과 (옛 앱은 안 보냄)
 
-        ChatResponseDto responseDto = chatService.processAndSaveChat(sessionId, message, type, riskLevel, preview, userId);
+        ChatResponseDto responseDto = chatService.processAndSaveChat(sessionId, message, type, riskLevel, preview, context, userId);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);

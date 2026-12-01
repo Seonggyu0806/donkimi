@@ -105,17 +105,50 @@ public class OpenAiService {
         return call(system, user);
     }
 
-    // 채팅 상담 (기존 호환용)
-    public String analyzePhishing(String input) {
+    /**
+     * 챗봇 상담. 예전에는 질문 한 줄만 보내서 방금 한 분석 결과도, 앞선 대화도 모른 채 답했다.
+     * 이제 최근 대화(첫 메시지가 분석 결과일 수 있음)를 순서대로 함께 보낸다.
+     *
+     * @param analysisType  세션 종류 (url / image / voice / phone / chat …)
+     * @param riskLevel     분석에서 나온 위험도
+     * @param conversation  오래된 것부터 {role: user|assistant, content}
+     */
+    public String consult(String analysisType, String riskLevel, List<Map<String, String>> conversation) {
         String system = """
                 당신은 피싱·사기 피해 예방 상담 전문가입니다.
-                사용자의 질문이나 의심 내용에 대해 친절하고 명확하게 답변하세요.
-                위험 여부와 대처 방법을 구체적으로 안내해 주세요.
-                """;
-        return call(system, input);
+                이 대화는 %s 분석(위험도 %s) 뒤에 이어지는 상담입니다.
+                대화 첫 메시지에 분석 결과가 있으면 그 내용(URL, 문자, 통화 내용 등)을 바탕으로 답하세요.
+
+                【답변 규칙】
+                - 질문에 바로 답하고, 3~6문장으로 짧게 쓰세요.
+                - 피해가 의심되면 할 일을 순서대로 알려주세요 (예: 은행 지급정지 요청, 112·1332 신고).
+                - 분석 결과에 없는 내용을 사실처럼 지어내지 마세요.
+                """.formatted(analysisTypeLabel(analysisType), riskLevel != null ? riskLevel : "미상");
+        List<Map<String, String>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content", system));
+        messages.addAll(conversation);
+        return call(messages);
+    }
+
+    private static String analysisTypeLabel(String type) {
+        if (type == null) return "피싱";
+        return switch (type) {
+            case "url" -> "URL";
+            case "image" -> "문자 캡처 이미지";
+            case "voice" -> "통화 녹음";
+            case "phone" -> "전화번호";
+            default -> "피싱";
+        };
     }
 
     private String call(String systemPrompt, String userPrompt) {
+        List<Map<String, String>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content", systemPrompt));
+        messages.add(Map.of("role", "user", "content", userPrompt));
+        return call(messages);
+    }
+
+    private String call(List<Map<String, String>> messages) {
         // 상한을 넘으면 OpenAI를 부르지 않고 예외 (try 밖에서 검사해 오류 문구로 삼켜지지 않게)
         apiUsageLimiter.acquire("OPENAI", dailyLimit);
         try {
@@ -125,11 +158,6 @@ public class OpenAiService {
 
             Map<String, Object> body = new HashMap<>();
             body.put("model", "gpt-4o-mini");
-
-            List<Map<String, String>> messages = new ArrayList<>();
-            messages.add(Map.of("role", "system", "content", systemPrompt));
-            messages.add(Map.of("role", "user", "content", userPrompt));
-
             body.put("messages", messages);
             body.put("temperature", 0.2);
             body.put("max_tokens", 500);

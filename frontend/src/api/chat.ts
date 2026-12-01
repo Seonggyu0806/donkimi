@@ -16,10 +16,11 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 // AI에게 메시지 전송 — reply(응답 텍스트)와 riskLevel 반환
 // meta: 세션 최초 생성 시 진단 종류·위험등급을 함께 전송 → 백엔드가 세션에 저장(B방식)
+//       context(분석 결과 문구)는 새 세션일 때 대화 첫 메시지로 저장돼 AI가 맥락을 알고 답함
 export const sendChat = async (
   sessionId: string,
   message: string,
-  meta?: { type: 'url' | 'phone' | 'image' | 'voice'; riskLevel: RiskLevel },
+  meta?: { type: 'url' | 'phone' | 'image' | 'voice'; riskLevel: RiskLevel; context?: string },
 ): Promise<ApiResponse<ChatResponse>> => {
   if (USE_MOCK) return mockSendChat(message, sessionId)
 
