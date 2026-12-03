@@ -2,7 +2,7 @@
 
 > **AI 기반 피싱 탐지 플랫폼** — 악성 링크·피싱 사이트·보이스피싱을 실시간으로 분석하고 위험도를 알려줍니다.
 
-원래 4인 팀(team5) 프로젝트로 시작했고, 현재 **혼자서 서버 배포 · DB 운영 · 모바일 앱 전환**까지 발전시키는 솔로 개발 버전입니다.
+원래 4인 팀 프로젝트([team5 원본 저장소](https://github.com/Seonggyu0806/team5))로 시작했고, 현재 **혼자서 서버 배포 · DB 운영 · 모바일 앱 전환**까지 발전시키는 솔로 개발 버전입니다.
 
 🌐 **라이브 웹앱:** https://donkimi.vercel.app
 📦 **안드로이드 앱 (APK):** [최신 릴리스에서 받기](https://github.com/Seonggyu0806/donkimi/releases/latest) — 플레이스토어 없이 APK를 받아 설치 (통화 차단은 앱에서만)
@@ -160,4 +160,4 @@ npm run dev   # http://localhost:5173
 
 ## 👤 개발자
 - **박성규** ([@Seonggyu0806](https://github.com/Seonggyu0806)) — 솔로 발전 (서버/DB/앱)
-- 원팀(team5): 박성규, 송용욱, 최유진, 한태경
+- 원팀([team5](https://github.com/Seonggyu0806/team5)): 박성규, 송용욱, 최유진, 한태경
