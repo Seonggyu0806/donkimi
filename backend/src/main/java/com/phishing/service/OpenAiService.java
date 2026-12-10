@@ -71,6 +71,17 @@ public class OpenAiService {
         return call(system, user);
     }
 
+    // 피해 대응 순서 (이미지·음성 분석과 챗봇 공통).
+    // 예전에는 네 단계를 예시 한 줄로 줘서, 신분증 얘기가 없는 통화에도 "신분증 분실신고"를 권하고
+    // 챗봇은 원격 연결 정황이 있어도 앱 삭제를 먼저 말하지 않았다 → 조건별 단계로 나누고 해당하는 것만 쓰게 한다.
+    private static final String DAMAGE_STEPS = """
+            피해 대응은 실제로 일어난 일에 해당하는 단계만, 아래 순서대로 쓰세요. 일어나지 않은 일의 단계는 빼세요.
+              1. 원격제어·출처를 모르는 앱을 설치했거나 원격 연결을 수락했으면 → 가장 먼저 그 앱 삭제, 휴대폰 끄기(또는 데이터·와이파이 끄기)
+              2. 송금했거나 계좌·카드 정보·인증번호를 넘겼으면 → 은행·카드사에 지급정지 요청
+              3. 신분증 사진을 보냈으면 → 신분증 분실신고
+              4. 마지막으로 112 신고
+            """;
+
     // 이미 속은 정황이 보일 때의 규칙 (이미지·음성 공통).
     // 실제 카톡 캡처 시험에서 엄마가 이미 신분증·카드 사진을 보내고 원격 연결까지 수락했는데
     // "응답하지 말고 삭제하세요"라고 안내한 문제가 있어 추가
@@ -79,8 +90,8 @@ public class OpenAiService {
             【이미 피해가 진행 중인 경우】
             대화에서 사용자가 이미 요구에 응한 정황(신분증·카드 사진 전송, 앱 설치·원격 연결, 링크 접속, 송금, 인증번호 전달)이 보이면
             - 위험도는 CRITICAL로 하세요.
-            - 할 일은 "응답하지 마세요" 대신 지금 바로 할 피해 대응을 순서대로 쓰세요.
-              예: 원격제어 앱 삭제·휴대폰 끄기 → 은행·카드사에 지급정지 요청 → 신분증 분실신고 → 112 신고
+            - 할 일은 "응답하지 마세요" 대신 지금 바로 할 피해 대응을 쓰세요.
+            """ + DAMAGE_STEPS + """
             - 근거에 사용자가 응한 부분도 인용하세요.
             """;
 
@@ -129,16 +140,16 @@ public class OpenAiService {
      * @param conversation  오래된 것부터 {role: user|assistant, content}
      */
     public String consult(String analysisType, String riskLevel, List<Map<String, String>> conversation) {
-        String system = """
+        String system = ("""
                 당신은 피싱·사기 피해 예방 상담 전문가입니다.
                 이 대화는 %s 분석(위험도 %s) 뒤에 이어지는 상담입니다.
                 대화 첫 메시지에 분석 결과가 있으면 그 내용(URL, 문자, 통화 내용 등)을 바탕으로 답하세요.
 
                 【답변 규칙】
                 - 질문에 바로 답하고, 3~6문장으로 짧게 쓰세요.
-                - 피해가 의심되면 할 일을 순서대로 알려주세요 (예: 은행 지급정지 요청, 112·1332 신고).
                 - 분석 결과에 없는 내용을 사실처럼 지어내지 마세요.
-                """.formatted(analysisTypeLabel(analysisType), riskLevel != null ? riskLevel : "미상");
+                - 피해가 의심되면 할 일을 순서대로 알려주세요. 금융감독원 상담은 1332입니다.
+                """ + DAMAGE_STEPS).formatted(analysisTypeLabel(analysisType), riskLevel != null ? riskLevel : "미상");
         List<Map<String, String>> messages = new ArrayList<>();
         messages.add(Map.of("role", "system", "content", system));
         messages.addAll(conversation);
