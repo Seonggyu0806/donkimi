@@ -3,6 +3,7 @@ import { Send, Loader2, ArrowLeft, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { sendChat, getConversationHistory } from '@/api/chat'
 import logoSvg from '@/assets/logo.png'
+import logoWhite from '@/assets/logo-white.svg' // 다크 모드용
 import { updateChatSessionMessages } from '@/lib/chatSessions'
 import RiskBadge from '@/components/common/RiskBadge'
 import RichText from '@/components/common/RichText'
@@ -177,7 +178,10 @@ export default function ChatPage() {
               className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}
             >
               {msg.role === 'assistant' && (
-                <img src={logoSvg} alt="돈킴이" className="w-9 h-9 shrink-0 mr-2 mt-0.5 object-contain" />
+                <>
+                  <img src={logoSvg} alt="돈킴이" className="w-9 h-9 shrink-0 mr-2 mt-0.5 object-contain dark:hidden" />
+                  <img src={logoWhite} alt="돈킴이" className="w-9 h-9 shrink-0 mr-2 mt-0.5 object-contain hidden dark:block" />
+                </>
               )}
               <div className="flex flex-col max-w-[80%] gap-1">
                 <div

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Send, Loader2, RefreshCw } from 'lucide-react'
 import logoSvg from '@/assets/logo.png'
-import logoWhite from '@/assets/logo-white.svg' // 남색 헤더용
+import logoWhite from '@/assets/logo-white.svg' // 남색 헤더·다크 모드용
 import { reportNumber } from '@/api/number'
 import { saveChatSession, updateChatSessionMessages, type StoredMessage } from '@/lib/chatSessions'
 import { cn } from '@/lib/utils'
@@ -128,7 +128,10 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
         {messages.map((msg, i) => (
           <div key={i} className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
             {msg.role === 'assistant' && (
-              <img src={logoSvg} alt="돈킴이" className="w-9 h-9 shrink-0 mr-2 mt-0.5 object-contain" />
+              <>
+                <img src={logoSvg} alt="돈킴이" className="w-9 h-9 shrink-0 mr-2 mt-0.5 object-contain dark:hidden" />
+                <img src={logoWhite} alt="돈킴이" className="w-9 h-9 shrink-0 mr-2 mt-0.5 object-contain hidden dark:block" />
+              </>
             )}
             <div className="flex flex-col max-w-[80%] gap-1">
               <div
@@ -147,7 +150,8 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
 
         {submitting && (
           <div className="flex justify-start">
-            <img src={logoSvg} alt="돈킴이" className="w-7 h-7 shrink-0 mr-2 mt-0.5 object-contain" />
+            <img src={logoSvg} alt="돈킴이" className="w-7 h-7 shrink-0 mr-2 mt-0.5 object-contain dark:hidden" />
+            <img src={logoWhite} alt="돈킴이" className="w-7 h-7 shrink-0 mr-2 mt-0.5 object-contain hidden dark:block" />
             <div className="bg-fill rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:0ms]" />
               <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:150ms]" />

@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { LogOut, User } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import logoSvg from '@/assets/logo.png'
+import logoWhite from '@/assets/logo-white.svg' // 다크 모드용
 
 export default function Header() {
   const { user, isLoggedIn, logout } = useAuth()
@@ -16,14 +17,15 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-card border-b border-line shadow-sm">
       <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 font-bold text-lg text-[#0F2952] dark:text-ink">
-          <img src={logoSvg} alt="돈킴이 로고" className="w-9 h-9" />
+          <img src={logoSvg} alt="돈킴이 로고" className="w-9 h-9 dark:hidden" />
+          <img src={logoWhite} alt="돈킴이 로고" className="w-9 h-9 hidden dark:block" />
           <span className="tracking-tight">돈킴이</span>
         </Link>
 
         {isLoggedIn ? (
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-[#0F2952] dark:bg-[#1A5BAB] flex items-center justify-center text-white text-xs font-bold">
+              <div className="w-7 h-7 rounded-full bg-[#0F2952] dark:bg-fill flex items-center justify-center text-white dark:text-ink text-xs font-bold">
                 {user?.nickname?.charAt(0).toUpperCase() ?? 'U'}
               </div>
               <span className="text-sm text-ink-3 hidden sm:block">{user?.nickname}</span>
