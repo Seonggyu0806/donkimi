@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Send, Loader2, RefreshCw } from 'lucide-react'
 import logoSvg from '@/assets/logo.png'
+import logoWhite from '@/assets/logo-white.svg' // 남색 헤더용
 import { reportNumber } from '@/api/number'
 import { saveChatSession, updateChatSessionMessages, type StoredMessage } from '@/lib/chatSessions'
 import { cn } from '@/lib/utils'
@@ -105,7 +106,7 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
     <div className="flex flex-col bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
       <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#0F2952] to-[#1A5BAB]">
         <div className="flex items-center gap-2.5">
-          <img src={logoSvg} alt="돈킴이" className="w-7 h-7 object-contain" />
+          <img src={logoWhite} alt="돈킴이" className="w-7 h-7 object-contain" />
           <div>
             <span className="text-sm font-bold text-white">돈킴이 AI</span>
             <div className="flex items-center gap-1 mt-0.5">

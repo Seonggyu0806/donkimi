@@ -3,7 +3,7 @@ import axios from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
 import { Loader2, Eye, EyeOff, User, Mail, Lock, Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import logoSvg from '@/assets/logo.png'
+import logoSvg from '@/assets/logo-white.svg' // 남색 배경 위라 흰 방패(₩는 뚫려 배경색이 비침)
 
 function PasswordStrengthBar({ password }: { password: string }) {
   const len = password.length

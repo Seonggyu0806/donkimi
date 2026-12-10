@@ -5,7 +5,7 @@ import { getTopReportedNumbers } from '@/api/dashboard'
 import RiskBadge from '@/components/common/RiskBadge'
 import { useAuth } from '@/contexts/AuthContext'
 import type { TopReportedNumber } from '@/types/dashboard'
-import logoSvg from '@/assets/logo.png'
+import logoSvg from '@/assets/logo-white.svg' // 남색 배경 위라 흰 방패(₩는 뚫려 배경색이 비침)
 
 const features = [
   {

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Send, Loader2, RefreshCw, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { sendChat } from '@/api/chat'
 import logoSvg from '@/assets/logo.png'
+import logoWhite from '@/assets/logo-white.svg' // 남색 헤더용
 import RiskBadge from '@/components/common/RiskBadge'
 import RichText from '@/components/common/RichText'
 import type { RiskLevel } from '@/types/api'
@@ -111,7 +112,7 @@ export default function DiagnosisChatInterface({
       {/* 채팅 헤더 */}
       <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#0F2952] to-[#1A5BAB]">
         <div className="flex items-center gap-2.5">
-          <img src={logoSvg} alt="돈킴이" className="w-7 h-7 object-contain" />
+          <img src={logoWhite} alt="돈킴이" className="w-7 h-7 object-contain" />
           <div>
             <span className="text-sm font-bold text-white">돈킴이 AI</span>
             <div className="flex items-center gap-1 mt-0.5">

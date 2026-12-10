@@ -4,7 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { Loader2, Eye, EyeOff, Mail, Lock } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import logoSvg from '@/assets/logo.png'
+import logoSvg from '@/assets/logo-white.svg' // 남색 배경 위라 흰 방패(₩는 뚫려 배경색이 비침)
 
 interface LocationState {
   from?: string
