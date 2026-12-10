@@ -108,7 +108,7 @@ export default function DiagnosisChatInterface({
   }
 
   return (
-    <div className="flex flex-col bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+    <div className="flex flex-col bg-card rounded-3xl border border-line overflow-hidden shadow-sm">
       {/* 채팅 헤더 */}
       <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#0F2952] to-[#1A5BAB]">
         <div className="flex items-center gap-2.5">
@@ -146,7 +146,7 @@ export default function DiagnosisChatInterface({
                   'rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line',
                   msg.role === 'user'
                     ? 'bg-blue-600 text-white rounded-tr-sm'
-                    : 'bg-slate-100 text-slate-800 rounded-tl-sm'
+                    : 'bg-fill text-ink rounded-tl-sm'
                 )}
               >
                 {msg.riskLevel && i === 0 && (
@@ -160,24 +160,24 @@ export default function DiagnosisChatInterface({
               {msg.role === 'assistant' && msg.chatMessageId !== undefined && (
                 <div className="flex items-center gap-1 pl-1">
                   {feedbackMap[msg.chatMessageId] === 'loading' ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-faint" />
                   ) : feedbackMap[msg.chatMessageId] ? (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-faint">
                       {feedbackMap[msg.chatMessageId] === 'helpful' ? '👍 도움이 됐어요' : '👎 도움이 안됐어요'}
                     </span>
                   ) : (
                     <>
-                      <span className="text-xs text-slate-400 mr-1">도움이 됐나요?</span>
+                      <span className="text-xs text-faint mr-1">도움이 됐나요?</span>
                       <button
                         onClick={() => handleFeedback(msg.chatMessageId!, true)}
-                        className="p-1 rounded-full hover:bg-green-50 text-slate-400 hover:text-green-500 transition-colors"
+                        className="p-1 rounded-full hover:bg-green-50 dark:hover:bg-green-500/15 text-faint hover:text-green-500 transition-colors"
                         title="도움이 됐어요"
                       >
                         <ThumbsUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleFeedback(msg.chatMessageId!, false)}
-                        className="p-1 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-400 transition-colors"
+                        className="p-1 rounded-full hover:bg-red-50 dark:hover:bg-red-500/15 text-faint hover:text-red-400 transition-colors"
                         title="도움이 안됐어요"
                       >
                         <ThumbsDown className="w-3.5 h-3.5" />
@@ -193,10 +193,10 @@ export default function DiagnosisChatInterface({
         {loading && (
           <div className="flex justify-start">
             <img src={logoSvg} alt="돈킴이" className="w-7 h-7 shrink-0 mr-2 mt-0.5 object-contain" />
-            <div className="bg-slate-100 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]" />
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]" />
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]" />
+            <div className="bg-fill rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:0ms]" />
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:150ms]" />
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:300ms]" />
             </div>
           </div>
         )}
@@ -204,7 +204,7 @@ export default function DiagnosisChatInterface({
       </div>
 
       {/* 입력창 */}
-      <div className="px-3 py-3 border-t border-slate-100 flex items-center gap-2">
+      <div className="px-3 py-3 border-t border-line flex items-center gap-2">
         <input
           type="text"
           value={input}
@@ -212,7 +212,7 @@ export default function DiagnosisChatInterface({
           onKeyDown={handleKeyDown}
           placeholder="추가로 궁금한 점을 물어보세요..."
           disabled={loading}
-          className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors placeholder-slate-400 disabled:opacity-50"
+          className="flex-1 px-4 py-2.5 rounded-xl bg-fill text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-card transition-colors placeholder-faint disabled:opacity-50"
         />
         <button
           onClick={handleSend}

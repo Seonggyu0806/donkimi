@@ -103,14 +103,14 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
   const done = step === 'done'
 
   return (
-    <div className="flex flex-col bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+    <div className="flex flex-col bg-card rounded-3xl border border-line overflow-hidden shadow-sm">
       <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#0F2952] to-[#1A5BAB]">
         <div className="flex items-center gap-2.5">
           <img src={logoWhite} alt="돈킴이" className="w-7 h-7 object-contain" />
           <div>
             <span className="text-sm font-bold text-white">돈킴이 AI</span>
             <div className="flex items-center gap-1 mt-0.5">
-              <span className={cn('w-1.5 h-1.5 rounded-full', done ? 'bg-slate-300' : 'bg-green-400')} />
+              <span className={cn('w-1.5 h-1.5 rounded-full', done ? 'bg-faintest' : 'bg-green-400')} />
               <span className="text-[10px] text-white/60">{done ? '대화 종료' : '온라인'}</span>
             </div>
           </div>
@@ -136,7 +136,7 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
                   'rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line',
                   msg.role === 'user'
                     ? 'bg-blue-600 text-white rounded-tr-sm'
-                    : 'bg-slate-100 text-slate-800 rounded-tl-sm'
+                    : 'bg-fill text-ink rounded-tl-sm'
                 )}
               >
                 {msg.content}
@@ -148,10 +148,10 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
         {submitting && (
           <div className="flex justify-start">
             <img src={logoSvg} alt="돈킴이" className="w-7 h-7 shrink-0 mr-2 mt-0.5 object-contain" />
-            <div className="bg-slate-100 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]" />
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]" />
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]" />
+            <div className="bg-fill rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:0ms]" />
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:150ms]" />
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:300ms]" />
             </div>
           </div>
         )}
@@ -159,18 +159,18 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
       </div>
 
       {done ? (
-        <div className="px-4 py-4 border-t border-slate-100 bg-slate-50">
-          <p className="text-xs text-center text-slate-500 mb-2">대화가 종료되었습니다.</p>
+        <div className="px-4 py-4 border-t border-line bg-subtle">
+          <p className="text-xs text-center text-muted mb-2">대화가 종료되었습니다.</p>
           <button
             onClick={onReset}
-            className="w-full py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 bg-fill-strong hover:bg-faintest text-ink-2 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             다른 번호 검사하기
           </button>
         </div>
       ) : (
-        <div className="px-3 py-3 border-t border-slate-100 flex items-center gap-2">
+        <div className="px-3 py-3 border-t border-line flex items-center gap-2">
           <input
             type="text"
             value={type}
@@ -178,7 +178,7 @@ export default function PhoneReportFlow({ sessionId, phoneNumber, onReset }: Pho
             onKeyDown={handleKeyDown}
             placeholder="피싱 유형 입력 (예: 보이스피싱, 스미싱, 대출 사기)"
             disabled={submitting}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-colors placeholder-slate-400 disabled:opacity-50"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-fill text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-card transition-colors placeholder-faint disabled:opacity-50"
           />
           <button
             onClick={handleReport}

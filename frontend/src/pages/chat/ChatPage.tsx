@@ -114,34 +114,34 @@ export default function ChatPage() {
       <div className="flex flex-col h-[calc(100vh-8rem)]">
         {/* 헤더 스켈레톤 */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-8 h-8 rounded-full bg-slate-200 animate-pulse" />
-          <div className="w-24 h-4 rounded-full bg-slate-200 animate-pulse" />
+          <div className="w-8 h-8 rounded-full bg-fill-strong animate-pulse" />
+          <div className="w-24 h-4 rounded-full bg-fill-strong animate-pulse" />
         </div>
         {/* 메시지 스켈레톤 */}
         <div className="flex-1 space-y-4 overflow-hidden">
           <div className="flex gap-2">
-            <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse shrink-0" />
+            <div className="w-9 h-9 rounded-full bg-fill-strong animate-pulse shrink-0" />
             <div className="space-y-2 flex-1">
-              <div className="h-3 w-3/4 rounded-full bg-slate-200 animate-pulse" />
-              <div className="h-3 w-1/2 rounded-full bg-slate-200 animate-pulse" />
-              <div className="h-3 w-2/3 rounded-full bg-slate-200 animate-pulse" />
+              <div className="h-3 w-3/4 rounded-full bg-fill-strong animate-pulse" />
+              <div className="h-3 w-1/2 rounded-full bg-fill-strong animate-pulse" />
+              <div className="h-3 w-2/3 rounded-full bg-fill-strong animate-pulse" />
             </div>
           </div>
           <div className="flex justify-end">
-            <div className="h-9 w-32 rounded-2xl bg-slate-200 animate-pulse" />
+            <div className="h-9 w-32 rounded-2xl bg-fill-strong animate-pulse" />
           </div>
           <div className="flex gap-2">
-            <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse shrink-0" />
+            <div className="w-9 h-9 rounded-full bg-fill-strong animate-pulse shrink-0" />
             <div className="space-y-2 flex-1">
-              <div className="h-3 w-2/3 rounded-full bg-slate-200 animate-pulse" />
-              <div className="h-3 w-1/2 rounded-full bg-slate-200 animate-pulse" />
+              <div className="h-3 w-2/3 rounded-full bg-fill-strong animate-pulse" />
+              <div className="h-3 w-1/2 rounded-full bg-fill-strong animate-pulse" />
             </div>
           </div>
         </div>
         {/* 입력창 스켈레톤 */}
-        <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
-          <div className="flex-1 h-11 rounded-xl bg-slate-200 animate-pulse" />
-          <div className="w-11 h-11 rounded-xl bg-slate-200 animate-pulse shrink-0" />
+        <div className="flex items-center gap-2 pt-3 border-t border-line">
+          <div className="flex-1 h-11 rounded-xl bg-fill-strong animate-pulse" />
+          <div className="w-11 h-11 rounded-xl bg-fill-strong animate-pulse shrink-0" />
         </div>
       </div>
     )
@@ -153,13 +153,13 @@ export default function ChatPage() {
       <div className="flex items-center gap-3 mb-4">
         <button
           onClick={() => navigate(-1)}
-          className="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
+          className="w-8 h-8 flex items-center justify-center text-muted hover:text-ink transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 bg-green-500 rounded-full" />
-          <h1 className="font-bold text-slate-800">AI 상담 이력</h1>
+          <h1 className="font-bold text-ink">AI 상담 이력</h1>
         </div>
         {riskLevel && <RiskBadge level={riskLevel} size="sm" />}
       </div>
@@ -167,7 +167,7 @@ export default function ChatPage() {
       {/* 메시지 영역 */}
       <div className="flex-1 overflow-y-auto space-y-3 pb-2">
         {messages.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-sm text-slate-400">
+          <div className="flex items-center justify-center h-full text-sm text-faint">
             대화 내용이 없습니다.
           </div>
         ) : (
@@ -185,7 +185,7 @@ export default function ChatPage() {
                     'rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line',
                     msg.role === 'user'
                       ? 'bg-blue-600 text-white rounded-tr-sm'
-                      : 'bg-white border border-slate-100 text-slate-800 rounded-tl-sm shadow-sm'
+                      : 'bg-card border border-line text-ink rounded-tl-sm shadow-sm'
                   )}
                 >
                   {msg.riskLevel && i === 0 && (
@@ -199,24 +199,24 @@ export default function ChatPage() {
                 {msg.role === 'assistant' && msg.chatMessageId !== undefined && (
                   <div className="flex items-center gap-1 pl-1">
                     {feedbackMap[msg.chatMessageId] === 'loading' ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-faint" />
                     ) : feedbackMap[msg.chatMessageId] ? (
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-faint">
                         {feedbackMap[msg.chatMessageId] === 'helpful' ? '👍 도움이 됐어요' : '👎 도움이 안됐어요'}
                       </span>
                     ) : (
                       <>
-                        <span className="text-xs text-slate-400 mr-1">도움이 됐나요?</span>
+                        <span className="text-xs text-faint mr-1">도움이 됐나요?</span>
                         <button
                           onClick={() => handleFeedback(msg.chatMessageId!, true)}
-                          className="p-1 rounded-full hover:bg-green-50 text-slate-400 hover:text-green-500 transition-colors"
+                          className="p-1 rounded-full hover:bg-green-50 dark:hover:bg-green-500/15 text-faint hover:text-green-500 transition-colors"
                           title="도움이 됐어요"
                         >
                           <ThumbsUp className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleFeedback(msg.chatMessageId!, false)}
-                          className="p-1 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-400 transition-colors"
+                          className="p-1 rounded-full hover:bg-red-50 dark:hover:bg-red-500/15 text-faint hover:text-red-400 transition-colors"
                           title="도움이 안됐어요"
                         >
                           <ThumbsDown className="w-3.5 h-3.5" />
@@ -235,10 +235,10 @@ export default function ChatPage() {
             <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold shrink-0 mr-2 mt-0.5">
               AI
             </div>
-            <div className="bg-white border border-slate-100 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]" />
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]" />
-              <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]" />
+            <div className="bg-card border border-line rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:0ms]" />
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:150ms]" />
+              <span className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:300ms]" />
             </div>
           </div>
         )}
@@ -246,7 +246,7 @@ export default function ChatPage() {
       </div>
 
       {/* 입력창 */}
-      <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+      <div className="flex items-center gap-2 pt-3 border-t border-line">
         <input
           type="text"
           value={input}
@@ -254,7 +254,7 @@ export default function ChatPage() {
           onKeyDown={handleKeyDown}
           placeholder="추가로 궁금한 점을 물어보세요..."
           disabled={loading}
-          className="flex-1 px-4 py-3 rounded-xl bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors placeholder-slate-400 disabled:opacity-50"
+          className="flex-1 px-4 py-3 rounded-xl bg-fill text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-card transition-colors placeholder-faint disabled:opacity-50"
         />
         <button
           onClick={handleSend}

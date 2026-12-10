@@ -8,9 +8,17 @@ import RiskBadge from '@/components/common/RiskBadge'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   Link2, Phone, Image, Mic, MessageSquare, ChevronRight, ClipboardList,
-  LogOut, Shield,
+  LogOut, Shield, Smartphone, Sun, Moon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
+
+// 화면 테마 선택 — 앱 마이페이지와 같은 세 가지
+const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: 'system', label: '시스템', icon: Smartphone },
+  { value: 'light', label: '라이트', icon: Sun },
+  { value: 'dark', label: '다크', icon: Moon },
+]
 
 type Tab = 'analysis' | 'chat'
 type AnalysisType = 'url' | 'phone' | 'image' | 'voice'
@@ -33,10 +41,10 @@ const typeIcon: Record<AnalysisType, React.ReactNode> = {
 }
 
 const typeIconBg: Record<AnalysisType, string> = {
-  url:   'bg-blue-50',
-  phone: 'bg-emerald-50',
-  image: 'bg-violet-50',
-  voice: 'bg-amber-50',
+  url:   'bg-blue-50 dark:bg-blue-500/15',
+  phone: 'bg-emerald-50 dark:bg-emerald-500/15',
+  image: 'bg-violet-50 dark:bg-violet-500/15',
+  voice: 'bg-amber-50 dark:bg-amber-500/15',
 }
 
 const typeLabel: Record<AnalysisType, string> = {
@@ -77,6 +85,7 @@ export default function MyPage() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
   const [tab, setTab] = useState<Tab>('analysis')
+  const [themePref, setThemePref] = useState<ThemePreference>(getThemePreference)
   const [analyses, setAnalyses] = useState<HistoryItem[]>([])
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([])
   const [loading, setLoading] = useState(true)
@@ -205,8 +214,25 @@ export default function MyPage() {
         </div>
       </section>
 
+      {/* 화면 테마 */}
+      <section className="bg-card rounded-2xl border border-line p-4">
+        <p className="text-sm font-semibold text-ink mb-3">화면 테마</p>
+        <div className="flex bg-fill rounded-2xl p-1 gap-1">
+          {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+            <TabButton
+              key={value}
+              active={themePref === value}
+              onClick={() => { setThemePreference(value); setThemePref(value) }}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {label}
+            </TabButton>
+          ))}
+        </div>
+      </section>
+
       {/* 탭 */}
-      <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
+      <div className="flex bg-fill rounded-2xl p-1 gap-1">
         <TabButton active={tab === 'analysis'} onClick={() => setTab('analysis')}>
           <ClipboardList className="w-3.5 h-3.5" />
           분석 이력
@@ -221,16 +247,16 @@ export default function MyPage() {
       {tab === 'analysis' && (
         loading ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
-            <p className="text-sm text-slate-400">이력을 불러오는 중...</p>
+            <p className="text-sm text-faint">이력을 불러오는 중...</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
-            <p className="text-sm font-semibold text-slate-500">이력을 불러오지 못했습니다</p>
-            <p className="text-xs text-slate-400 mt-1">잠시 후 다시 시도해 주세요</p>
+            <p className="text-sm font-semibold text-muted">이력을 불러오지 못했습니다</p>
+            <p className="text-xs text-faint mt-1">잠시 후 다시 시도해 주세요</p>
           </div>
         ) : analyses.length === 0 ? (
           <EmptyState
-            icon={<ClipboardList className="w-7 h-7 text-slate-300" />}
+            icon={<ClipboardList className="w-7 h-7 text-faintest" />}
             message="분석 이력이 없습니다"
             sub="URL, 전화번호, 이미지, 음성을 분석하면 이력이 기록됩니다"
             actionLabel="지금 진단하기"
@@ -239,21 +265,21 @@ export default function MyPage() {
         ) : (
           <div className="space-y-2.5">
             {analyses.map((item) => (
-              <div key={item.id} className="bg-white rounded-2xl border border-slate-100 p-4 hover:border-slate-200 hover:shadow-sm transition-all">
+              <div key={item.id} className="bg-card rounded-2xl border border-line p-4 hover:border-line-strong hover:shadow-sm transition-all">
                 <div className="flex items-center gap-3">
                   <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0', typeIconBg[item.type])}>
                     {typeIcon[item.type]}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-slate-400">{typeLabel[item.type]}</p>
-                    <p className="text-sm font-medium text-slate-700 truncate mt-0.5">{item.target}</p>
+                    <p className="text-xs font-medium text-faint">{typeLabel[item.type]}</p>
+                    <p className="text-sm font-medium text-ink-2 truncate mt-0.5">{item.target}</p>
                   </div>
                   <RiskBadge level={item.riskLevel} size="sm" />
                 </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-50">
-                  <span className="text-xs text-slate-400">{formatDate(item.analyzedAt)}</span>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-subtle">
+                  <span className="text-xs text-faint">{formatDate(item.analyzedAt)}</span>
                   {item.riskScore !== undefined && (
-                    <span className="text-xs font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-medium text-muted bg-subtle px-2 py-0.5 rounded-full">
                       위험도 {item.riskScore}점
                     </span>
                   )}
@@ -268,16 +294,16 @@ export default function MyPage() {
       {tab === 'chat' && (
         loading ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
-            <p className="text-sm text-slate-400">이력을 불러오는 중...</p>
+            <p className="text-sm text-faint">이력을 불러오는 중...</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
-            <p className="text-sm font-semibold text-slate-500">이력을 불러오지 못했습니다</p>
-            <p className="text-xs text-slate-400 mt-1">잠시 후 다시 시도해 주세요</p>
+            <p className="text-sm font-semibold text-muted">이력을 불러오지 못했습니다</p>
+            <p className="text-xs text-faint mt-1">잠시 후 다시 시도해 주세요</p>
           </div>
         ) : sessions.length === 0 ? (
           <EmptyState
-            icon={<MessageSquare className="w-7 h-7 text-slate-300" />}
+            icon={<MessageSquare className="w-7 h-7 text-faintest" />}
             message="대화 이력이 없습니다"
             sub="진단 후 AI 상담을 시작하면 대화가 저장됩니다"
             actionLabel="진단 센터로 이동"
@@ -289,7 +315,7 @@ export default function MyPage() {
               <button
                 key={s.sessionId}
                 onClick={() => navigate(`/chat?sessionId=${s.sessionId}`)}
-                className="w-full bg-white rounded-2xl border border-slate-100 p-4 text-left hover:border-blue-200 hover:shadow-sm transition-all active:scale-[0.98]"
+                className="w-full bg-card rounded-2xl border border-line p-4 text-left hover:border-blue-200 dark:hover:border-blue-500/40 hover:shadow-sm transition-all active:scale-[0.98]"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -297,19 +323,19 @@ export default function MyPage() {
                       {typeIcon[s.type]}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-700">{typeLabel[s.type]}</p>
-                      <p className="text-xs text-slate-400">{formatDate(s.createdAt)}</p>
+                      <p className="text-sm font-semibold text-ink-2">{typeLabel[s.type]}</p>
+                      <p className="text-xs text-faint">{formatDate(s.createdAt)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <RiskBadge level={s.riskLevel} size="sm" />
-                    <ChevronRight className="w-4 h-4 text-slate-300" />
+                    <ChevronRight className="w-4 h-4 text-faintest" />
                   </div>
                 </div>
 
                 {s.preview && (
-                  <div className="mt-3 pt-3 border-t border-slate-50">
-                    <p className="text-xs text-slate-400 truncate">{s.preview}</p>
+                  <div className="mt-3 pt-3 border-t border-subtle">
+                    <p className="text-xs text-faint truncate">{s.preview}</p>
                   </div>
                 )}
               </button>
@@ -334,8 +360,8 @@ function TabButton({
       className={cn(
         'flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all',
         active
-          ? 'bg-white text-slate-800 shadow-sm'
-          : 'text-slate-400 hover:text-slate-600',
+          ? 'bg-card text-ink shadow-sm'
+          : 'text-faint hover:text-ink-3',
       )}
     >
       {children}
@@ -354,11 +380,11 @@ function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 text-center">
-      <div className="w-16 h-16 bg-slate-50 rounded-3xl flex items-center justify-center mb-4 border border-slate-100">
+      <div className="w-16 h-16 bg-subtle rounded-3xl flex items-center justify-center mb-4 border border-line">
         {icon}
       </div>
-      <p className="text-sm font-semibold text-slate-500">{message}</p>
-      <p className="text-xs text-slate-400 mt-1 leading-relaxed px-6">{sub}</p>
+      <p className="text-sm font-semibold text-muted">{message}</p>
+      <p className="text-xs text-faint mt-1 leading-relaxed px-6">{sub}</p>
       <button
         onClick={onAction}
         className="mt-5 px-5 py-2 bg-[#0F2952] text-white text-sm font-semibold rounded-2xl hover:bg-[#1A5BAB] active:scale-95 transition-all"

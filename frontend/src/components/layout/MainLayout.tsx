@@ -6,7 +6,7 @@ import BottomNav from './BottomNav'
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-subtle">
       <Header />
       <main className="max-w-2xl mx-auto px-4 py-5 pb-28">
         <Outlet />

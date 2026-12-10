@@ -1,11 +1,70 @@
 @import "tailwindcss";
 
+/* 다크 모드: <html class="dark">일 때 적용 (lib/theme.ts가 붙이고 뗌) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --color-safe: #22c55e;
   --color-low: #84cc16;
   --color-medium: #f59e0b;
   --color-high: #f97316;
   --color-critical: #ef4444;
+
+  /* 역할별 색 (화면 코드는 slate-100 같은 색 대신 bg-card·text-muted 같은 이름을 씀)
+     라이트 값은 예전에 쓰던 Tailwind slate 변수를 그대로 가리켜 라이트 화면은 바뀌지 않는다 */
+  --page: #f8fafc;                          /* 화면 바탕 (예전 body 배경) */
+  --page-text: #1e293b;                     /* 기본 글자 (예전 body 글자색) */
+  --auth-bottom: #e8eeff;                   /* 로그인·회원가입 배경 그라데이션 끝색 */
+  --card: var(--color-white);               /* 카드·입력창 (예전 bg-white) */
+  --subtle: var(--color-slate-50);          /* 아주 옅은 바탕 */
+  --fill: var(--color-slate-100);           /* 옅은 채움 */
+  --fill-strong: var(--color-slate-200);    /* 진한 채움 */
+  --line: var(--color-slate-100);           /* 옅은 테두리 */
+  --line-strong: var(--color-slate-200);    /* 테두리 */
+  --ink: var(--color-slate-800);            /* 제목 글자 */
+  --ink-2: var(--color-slate-700);          /* 강한 본문 */
+  --ink-3: var(--color-slate-600);          /* 본문 */
+  --muted: var(--color-slate-500);          /* 보조 글자 */
+  --faint: var(--color-slate-400);          /* 흐린 글자·아이콘 */
+  --faintest: var(--color-slate-300);       /* 아주 흐린 글자·placeholder */
+  color-scheme: light;
+}
+
+/* 다크 값은 앱(app/src/theme/colors.ts darkColors)과 같은 색감 */
+.dark {
+  --page: #111318;
+  --page-text: #f2f4f6;
+  --auth-bottom: #111318;
+  --card: #1c1e24;
+  --subtle: #181a1f;
+  --fill: #23262d;
+  --fill-strong: #2a2d33;
+  --line: #2a2d33;
+  --line-strong: #3a3d44;
+  --ink: #f2f4f6;
+  --ink-2: #e1e5ea;
+  --ink-3: #d1d6db;
+  --muted: #8b95a1;
+  --faint: #6b7684;
+  --faintest: #4e5560;
+  color-scheme: dark;
+}
+
+/* 위 변수를 Tailwind 유틸리티(bg-card, text-muted, border-line …)로 등록 */
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-subtle: var(--subtle);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-faintest: var(--faintest);
 }
 
 * {
@@ -24,8 +83,8 @@
 body {
   margin: 0;
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: var(--page);
+  color: var(--page-text);
 }
 
 #root {

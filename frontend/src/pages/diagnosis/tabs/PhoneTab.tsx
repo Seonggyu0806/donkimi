@@ -98,7 +98,7 @@ export default function PhoneTab() {
   const reset = () => { setPhone(''); setView(null); setError('') }
 
   if (loading) {
-    return <AnalyzingCard accentColor="bg-gradient-to-r from-emerald-500 to-emerald-400" iconBg="bg-emerald-50" iconColor="text-emerald-500" label="전화번호" icon={<Phone className="w-7 h-7" />} />
+    return <AnalyzingCard accentColor="bg-gradient-to-r from-emerald-500 to-emerald-400" iconBg="bg-emerald-50 dark:bg-emerald-500/15" iconColor="text-emerald-500" label="전화번호" icon={<Phone className="w-7 h-7" />} />
   }
 
   if (view?.kind === 'result') {
@@ -124,16 +124,16 @@ export default function PhoneTab() {
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+    <div className="bg-card rounded-3xl border border-line overflow-hidden shadow-sm">
       <div className="h-1 bg-gradient-to-r from-emerald-500 to-emerald-400" />
       <div className="p-5">
         <div className="flex items-center gap-3 mb-1">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
             <Phone className="w-5 h-5 text-emerald-500" />
           </div>
-          <h2 className="font-bold text-slate-800 text-sm">전화번호 조회</h2>
+          <h2 className="font-bold text-ink text-sm">전화번호 조회</h2>
         </div>
-        <p className="text-xs text-slate-400 mb-4">의심스러운 번호가 신고된 적 있는지 확인해드려요</p>
+        <p className="text-xs text-faint mb-4">의심스러운 번호가 신고된 적 있는지 확인해드려요</p>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="relative">
             <input
@@ -142,10 +142,10 @@ export default function PhoneTab() {
               onChange={(e) => setPhone(formatPhone(e.target.value))}
               placeholder="010-0000-0000"
               maxLength={14}
-              className="w-full px-4 py-3.5 pr-10 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder-slate-300 transition-all"
+              className="w-full px-4 py-3.5 pr-10 rounded-2xl border border-line-strong text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent placeholder-faintest transition-all"
             />
             {phone && (
-              <button type="button" onClick={() => setPhone('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={() => setPhone('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink-3">
                 <X className="w-4 h-4" />
               </button>
             )}
@@ -153,13 +153,13 @@ export default function PhoneTab() {
           <button
             type="submit"
             disabled={phone.replace(/\D/g, '').length < 9 || loading}
-            className="w-full py-3.5 bg-emerald-600 text-white rounded-2xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm shadow-emerald-200"
+            className="w-full py-3.5 bg-emerald-600 text-white rounded-2xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm shadow-emerald-200 dark:shadow-none"
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" />조회 중...</> : '조회하기'}
           </button>
         </form>
         {error && (
-          <div className="mt-3 flex items-start gap-2 text-sm text-red-600 bg-red-50 rounded-2xl px-4 py-3 border border-red-100">
+          <div className="mt-3 flex items-start gap-2 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15 rounded-2xl px-4 py-3 border border-red-100 dark:border-red-500/25">
             <span className="shrink-0 mt-0.5">⚠️</span>
             {error}
           </div>

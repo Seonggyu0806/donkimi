@@ -26,7 +26,7 @@ function parseInline(text: string, keyBase: string): ReactNode[] {
       nodes.push(<strong key={key} className="font-bold">{m[1] ?? m[2]}</strong>)
     } else if (m[3] != null) {
       nodes.push(
-        <code key={key} className="px-1 py-0.5 mx-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[0.85em]">
+        <code key={key} className="px-1 py-0.5 mx-0.5 rounded bg-fill text-ink font-mono text-[0.85em]">
           {m[3]}
         </code>,
       )
@@ -37,7 +37,7 @@ function parseInline(text: string, keyBase: string): ReactNode[] {
           href={m[5]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 underline break-all"
+          className="text-blue-600 dark:text-blue-400 underline break-all"
         >
           {m[4]}
         </a>,
@@ -61,7 +61,7 @@ export default function RichText({ content }: { content: string }) {
 
         // 구분선: ---, ***, ___ (3개 이상)
         if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
-          return <hr key={key} className="my-2 border-slate-200" />
+          return <hr key={key} className="my-2 border-line-strong" />
         }
 
         // 제목: # ~ ######
@@ -78,7 +78,7 @@ export default function RichText({ content }: { content: string }) {
         const quote = line.match(/^\s*>\s?(.*)$/)
         if (quote) {
           return (
-            <div key={key} className="border-l-2 border-slate-300 pl-2 text-slate-500">
+            <div key={key} className="border-l-2 border-faintest pl-2 text-muted">
               {parseInline(quote[1], key)}
             </div>
           )

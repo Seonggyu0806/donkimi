@@ -61,7 +61,7 @@ export default function UrlTab() {
   const reset = () => { setUrl(''); setResult(null); setError('') }
 
   if (loading) {
-    return <AnalyzingCard accentColor="bg-gradient-to-r from-blue-500 to-blue-400" iconBg="bg-blue-50" iconColor="text-blue-500" label="URL" icon={<Link2 className="w-7 h-7" />} />
+    return <AnalyzingCard accentColor="bg-gradient-to-r from-blue-500 to-blue-400" iconBg="bg-blue-50 dark:bg-blue-500/15" iconColor="text-blue-500" label="URL" icon={<Link2 className="w-7 h-7" />} />
   }
 
   if (result) {
@@ -77,16 +77,16 @@ export default function UrlTab() {
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+    <div className="bg-card rounded-3xl border border-line overflow-hidden shadow-sm">
       <div className="h-1 bg-gradient-to-r from-blue-500 to-blue-400" />
       <div className="p-5">
         <div className="flex items-center gap-3 mb-1">
-          <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center shrink-0">
             <Link2 className="w-5 h-5 text-blue-500" />
           </div>
-          <h2 className="font-bold text-slate-800 text-sm">URL 피싱 분석</h2>
+          <h2 className="font-bold text-ink text-sm">URL 피싱 분석</h2>
         </div>
-        <p className="text-xs text-slate-400 mb-4">의심스러운 링크를 붙여넣으면 AI가 즉시 분석해드려요</p>
+        <p className="text-xs text-faint mb-4">의심스러운 링크를 붙여넣으면 AI가 즉시 분석해드려요</p>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="relative">
             <input
@@ -94,10 +94,10 @@ export default function UrlTab() {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://example.com"
-              className="w-full px-4 py-3.5 pr-10 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-slate-300 transition-all"
+              className="w-full px-4 py-3.5 pr-10 rounded-2xl border border-line-strong text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-faintest transition-all"
             />
             {url && (
-              <button type="button" onClick={() => setUrl('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={() => setUrl('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink-3">
                 <X className="w-4 h-4" />
               </button>
             )}
@@ -105,13 +105,13 @@ export default function UrlTab() {
           <button
             type="submit"
             disabled={!url.trim() || loading}
-            className="w-full py-3.5 bg-blue-600 text-white rounded-2xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm shadow-blue-200"
+            className="w-full py-3.5 bg-blue-600 text-white rounded-2xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm shadow-blue-200 dark:shadow-none"
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" />분석 중...</> : '분석하기'}
           </button>
         </form>
         {error && (
-          <div className="mt-3 flex items-start gap-2 text-sm text-red-600 bg-red-50 rounded-2xl px-4 py-3 border border-red-100">
+          <div className="mt-3 flex items-start gap-2 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15 rounded-2xl px-4 py-3 border border-red-100 dark:border-red-500/25">
             <span className="shrink-0 mt-0.5">⚠️</span>
             {error}
           </div>

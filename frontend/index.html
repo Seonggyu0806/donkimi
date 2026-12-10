@@ -18,6 +18,15 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- 화면 모드: React가 뜨기 전에 dark 클래스를 붙여 새로고침 때 밝게 번쩍이지 않게 함 (규칙은 src/lib/theme.ts와 같음) -->
+    <script>
+      try {
+        var t = localStorage.getItem('donkimi_theme')
+        if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

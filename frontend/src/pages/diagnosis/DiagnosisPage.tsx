@@ -7,10 +7,10 @@ import ImageTab from './tabs/ImageTab'
 import VoiceTab from './tabs/VoiceTab'
 
 const tabs = [
-  { id: 'url',   label: 'URL',    icon: Shield,  activeColor: 'text-blue-600',    activeBg: 'bg-blue-50' },
-  { id: 'phone', label: '전화번호', icon: Phone,   activeColor: 'text-emerald-600', activeBg: 'bg-emerald-50' },
-  { id: 'image', label: '이미지',  icon: Image,   activeColor: 'text-violet-600',  activeBg: 'bg-violet-50' },
-  { id: 'voice', label: '음성',   icon: Mic,     activeColor: 'text-amber-600',   activeBg: 'bg-amber-50' },
+  { id: 'url',   label: 'URL',    icon: Shield,  activeColor: 'text-blue-600 dark:text-blue-400',    activeBg: 'bg-blue-50 dark:bg-blue-500/15' },
+  { id: 'phone', label: '전화번호', icon: Phone,   activeColor: 'text-emerald-600 dark:text-emerald-400', activeBg: 'bg-emerald-50 dark:bg-emerald-500/15' },
+  { id: 'image', label: '이미지',  icon: Image,   activeColor: 'text-violet-600 dark:text-violet-400',  activeBg: 'bg-violet-50 dark:bg-violet-500/15' },
+  { id: 'voice', label: '음성',   icon: Mic,     activeColor: 'text-amber-600 dark:text-amber-400',   activeBg: 'bg-amber-50 dark:bg-amber-500/15' },
 ]
 
 const tabDesc: Record<string, string> = {
@@ -30,12 +30,12 @@ export default function DiagnosisPage() {
     <div className="space-y-4">
       {/* 헤더 */}
       <div className="pt-1">
-        <h1 className="text-xl font-bold text-[#0F2952]">진단 센터</h1>
-        <p className="text-xs text-slate-400 mt-0.5">{tabDesc[activeTab]}</p>
+        <h1 className="text-xl font-bold text-[#0F2952] dark:text-ink">진단 센터</h1>
+        <p className="text-xs text-faint mt-0.5">{tabDesc[activeTab]}</p>
       </div>
 
       {/* 탭 바 */}
-      <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
+      <div className="flex bg-fill rounded-2xl p-1 gap-1">
         {tabs.map(({ id, label, icon: Icon, activeColor, activeBg }) => (
           <button
             key={id}
@@ -43,8 +43,8 @@ export default function DiagnosisPage() {
             className={cn(
               'flex-1 flex flex-col items-center gap-1 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200',
               activeTab === id
-                ? `bg-white shadow-sm ${activeColor}`
-                : 'text-slate-400 hover:text-slate-600'
+                ? `bg-card shadow-sm ${activeColor}`
+                : 'text-faint hover:text-ink-3'
             )}
           >
             <div className={cn(

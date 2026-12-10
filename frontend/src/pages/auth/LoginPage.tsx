@@ -66,7 +66,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'linear-gradient(160deg, #0F2952 0%, #1A5BAB 60%, #e8eeff 100%)' }}>
+    <div className="min-h-screen flex flex-col" style={{ background: 'linear-gradient(160deg, #0F2952 0%, #1A5BAB 60%, var(--auth-bottom) 100%)' }}>
 
       {/* 배경 장식 */}
       <div className="absolute top-[-60px] right-[-60px] w-52 h-52 rounded-full bg-white/5 pointer-events-none" />
@@ -83,44 +83,44 @@ export default function LoginPage() {
       </div>
 
       {/* 폼 카드 */}
-      <div className="flex-1 bg-white rounded-t-[2rem] px-6 pt-8 pb-10 shadow-2xl">
-        <h2 className="text-2xl font-bold text-[#0F2952] mb-1">로그인</h2>
-        <p className="text-sm text-slate-400 mb-7">안전한 금융 보호를 시작하세요</p>
+      <div className="flex-1 bg-card rounded-t-[2rem] px-6 pt-8 pb-10 shadow-2xl">
+        <h2 className="text-2xl font-bold text-[#0F2952] dark:text-ink mb-1">로그인</h2>
+        <p className="text-sm text-faint mb-7">안전한 금융 보호를 시작하세요</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 이메일 */}
           <div>
-            <label className="text-xs font-semibold text-slate-500 mb-2 block">이메일</label>
+            <label className="text-xs font-semibold text-muted mb-2 block">이메일</label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-faint pointer-events-none" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="example@email.com"
                 autoComplete="email"
-                className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1A5BAB]/30 focus:border-[#1A5BAB]/40 focus:bg-white transition-all placeholder-slate-300"
+                className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-subtle border border-line-strong text-sm focus:outline-none focus:ring-2 focus:ring-[#1A5BAB]/30 focus:border-[#1A5BAB]/40 focus:bg-card transition-all placeholder-faintest"
               />
             </div>
           </div>
 
           {/* 비밀번호 */}
           <div>
-            <label className="text-xs font-semibold text-slate-500 mb-2 block">비밀번호</label>
+            <label className="text-xs font-semibold text-muted mb-2 block">비밀번호</label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-faint pointer-events-none" />
               <input
                 type={showPw ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="비밀번호를 입력하세요"
                 autoComplete="current-password"
-                className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1A5BAB]/30 focus:border-[#1A5BAB]/40 focus:bg-white transition-all placeholder-slate-300"
+                className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-subtle border border-line-strong text-sm focus:outline-none focus:ring-2 focus:ring-[#1A5BAB]/30 focus:border-[#1A5BAB]/40 focus:bg-card transition-all placeholder-faintest"
               />
               <button
                 type="button"
                 onClick={() => setShowPw((v) => !v)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-faint hover:text-ink-3 transition-colors"
               >
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -128,7 +128,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2.5 text-sm text-red-600 bg-red-50 rounded-2xl px-4 py-3 border border-red-100">
+            <div className="flex items-center gap-2.5 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15 rounded-2xl px-4 py-3 border border-red-100 dark:border-red-500/25">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
               {error}
             </div>
@@ -137,7 +137,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={!email.trim() || !password.trim() || loading}
-            className="w-full py-4 rounded-2xl text-sm font-bold disabled:opacity-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-2 shadow-md shadow-blue-200"
+            className="w-full py-4 rounded-2xl text-sm font-bold disabled:opacity-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-2 shadow-md shadow-blue-200 dark:shadow-none"
             style={{ background: 'linear-gradient(135deg, #0F2952 0%, #1A5BAB 100%)', color: 'white' }}
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" />로그인 중...</> : '로그인'}
@@ -146,9 +146,9 @@ export default function LoginPage() {
 
         {/* 구분선 */}
         <div className="flex items-center gap-3 my-6">
-          <div className="flex-1 h-px bg-slate-100" />
-          <span className="text-xs text-slate-400">또는</span>
-          <div className="flex-1 h-px bg-slate-100" />
+          <div className="flex-1 h-px bg-fill" />
+          <span className="text-xs text-faint">또는</span>
+          <div className="flex-1 h-px bg-fill" />
         </div>
 
         {GOOGLE_LOGIN_ENABLED && (
@@ -163,9 +163,9 @@ export default function LoginPage() {
         )}
 
         <div className="text-center">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-faint">
             계정이 없으신가요?{' '}
-            <Link to="/register" className="text-[#1A5BAB] font-bold hover:underline">
+            <Link to="/register" className="text-[#1A5BAB] dark:text-blue-400 font-bold hover:underline">
               회원가입
             </Link>
           </p>

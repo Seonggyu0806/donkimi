@@ -20,7 +20,7 @@ function PasswordStrengthBar({ password }: { password: string }) {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-all duration-300 ${i <= strength ? colors[strength] : 'bg-slate-100'}`}
+            className={`h-1 flex-1 rounded-full transition-all duration-300 ${i <= strength ? colors[strength] : 'bg-fill'}`}
           />
         ))}
       </div>
@@ -65,13 +65,13 @@ export default function RegisterPage() {
     }
   }
 
-  const inputBase = 'w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border text-sm focus:outline-none focus:ring-2 focus:bg-white transition-all placeholder-slate-300'
-  const inputNormal = `${inputBase} border-slate-200 focus:ring-[#1A5BAB]/30 focus:border-[#1A5BAB]/40`
+  const inputBase = 'w-full pl-11 pr-4 py-3.5 rounded-2xl bg-subtle border text-sm focus:outline-none focus:ring-2 focus:bg-card transition-all placeholder-faintest'
+  const inputNormal = `${inputBase} border-line-strong focus:ring-[#1A5BAB]/30 focus:border-[#1A5BAB]/40`
   const inputError = `${inputBase} border-red-300 focus:ring-red-300/40`
   const inputSuccess = `${inputBase} border-green-300 focus:ring-green-300/40`
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'linear-gradient(160deg, #0F2952 0%, #1A5BAB 60%, #e8eeff 100%)' }}>
+    <div className="min-h-screen flex flex-col" style={{ background: 'linear-gradient(160deg, #0F2952 0%, #1A5BAB 60%, var(--auth-bottom) 100%)' }}>
 
       {/* 배경 장식 */}
       <div className="absolute top-[-60px] right-[-60px] w-52 h-52 rounded-full bg-white/5 pointer-events-none" />
@@ -88,16 +88,16 @@ export default function RegisterPage() {
       </div>
 
       {/* 폼 카드 */}
-      <div className="flex-1 bg-white rounded-t-[2rem] px-6 pt-7 pb-10 shadow-2xl">
-        <h2 className="text-2xl font-bold text-[#0F2952] mb-1">회원가입</h2>
-        <p className="text-sm text-slate-400 mb-6">계정을 만들고 피싱 탐지를 시작하세요</p>
+      <div className="flex-1 bg-card rounded-t-[2rem] px-6 pt-7 pb-10 shadow-2xl">
+        <h2 className="text-2xl font-bold text-[#0F2952] dark:text-ink mb-1">회원가입</h2>
+        <p className="text-sm text-faint mb-6">계정을 만들고 피싱 탐지를 시작하세요</p>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {/* 닉네임 */}
           <div>
-            <label className="text-xs font-semibold text-slate-500 mb-1.5 block">닉네임</label>
+            <label className="text-xs font-semibold text-muted mb-1.5 block">닉네임</label>
             <div className="relative">
-              <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-faint pointer-events-none" />
               <input
                 type="text"
                 value={nickname}
@@ -113,9 +113,9 @@ export default function RegisterPage() {
 
           {/* 이메일 */}
           <div>
-            <label className="text-xs font-semibold text-slate-500 mb-1.5 block">이메일</label>
+            <label className="text-xs font-semibold text-muted mb-1.5 block">이메일</label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-faint pointer-events-none" />
               <input
                 type="email"
                 value={email}
@@ -132,9 +132,9 @@ export default function RegisterPage() {
 
           {/* 비밀번호 */}
           <div>
-            <label className="text-xs font-semibold text-slate-500 mb-1.5 block">비밀번호</label>
+            <label className="text-xs font-semibold text-muted mb-1.5 block">비밀번호</label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-faint pointer-events-none" />
               <input
                 type={showPw ? 'text' : 'password'}
                 value={password}
@@ -146,7 +146,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPw((v) => !v)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-faint hover:text-ink-3 transition-colors"
               >
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -156,9 +156,9 @@ export default function RegisterPage() {
 
           {/* 비밀번호 확인 */}
           <div>
-            <label className="text-xs font-semibold text-slate-500 mb-1.5 block">비밀번호 확인</label>
+            <label className="text-xs font-semibold text-muted mb-1.5 block">비밀번호 확인</label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-faint pointer-events-none" />
               <input
                 type={showPw ? 'text' : 'password'}
                 value={passwordConfirm}
@@ -180,7 +180,7 @@ export default function RegisterPage() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2.5 text-sm text-red-600 bg-red-50 rounded-2xl px-4 py-3 border border-red-100">
+            <div className="flex items-center gap-2.5 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15 rounded-2xl px-4 py-3 border border-red-100 dark:border-red-500/25">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
               {error}
             </div>
@@ -189,7 +189,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={!canSubmit || loading}
-            className="w-full py-4 rounded-2xl text-sm font-bold disabled:opacity-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-1 shadow-md shadow-blue-200"
+            className="w-full py-4 rounded-2xl text-sm font-bold disabled:opacity-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-1 shadow-md shadow-blue-200 dark:shadow-none"
             style={{ background: 'linear-gradient(135deg, #0F2952 0%, #1A5BAB 100%)', color: 'white' }}
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" />가입 중...</> : '회원가입'}
@@ -198,15 +198,15 @@ export default function RegisterPage() {
 
         {/* 구분선 */}
         <div className="flex items-center gap-3 my-5">
-          <div className="flex-1 h-px bg-slate-100" />
-          <span className="text-xs text-slate-400">또는</span>
-          <div className="flex-1 h-px bg-slate-100" />
+          <div className="flex-1 h-px bg-fill" />
+          <span className="text-xs text-faint">또는</span>
+          <div className="flex-1 h-px bg-fill" />
         </div>
 
         <div className="text-center">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-faint">
             이미 계정이 있으신가요?{' '}
-            <Link to="/login" className="text-[#1A5BAB] font-bold hover:underline">
+            <Link to="/login" className="text-[#1A5BAB] dark:text-blue-400 font-bold hover:underline">
               로그인
             </Link>
           </p>

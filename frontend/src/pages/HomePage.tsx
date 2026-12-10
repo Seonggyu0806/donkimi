@@ -14,8 +14,8 @@ const features = [
     desc: '의심 링크 즉시 진단',
     href: '/diagnosis?tab=url',
     iconColor: 'text-blue-500',
-    bg: 'bg-blue-50',
-    accent: 'group-hover:bg-blue-100',
+    bg: 'bg-blue-50 dark:bg-blue-500/15',
+    accent: 'group-hover:bg-blue-100 dark:group-hover:bg-blue-500/25',
   },
   {
     icon: Phone,
@@ -23,8 +23,8 @@ const features = [
     desc: '신고 번호 바로 확인',
     href: '/diagnosis?tab=phone',
     iconColor: 'text-emerald-500',
-    bg: 'bg-emerald-50',
-    accent: 'group-hover:bg-emerald-100',
+    bg: 'bg-emerald-50 dark:bg-emerald-500/15',
+    accent: 'group-hover:bg-emerald-100 dark:group-hover:bg-emerald-500/25',
   },
   {
     icon: Image,
@@ -32,8 +32,8 @@ const features = [
     desc: '캡처 사진으로 탐지',
     href: '/diagnosis?tab=image',
     iconColor: 'text-violet-500',
-    bg: 'bg-violet-50',
-    accent: 'group-hover:bg-violet-100',
+    bg: 'bg-violet-50 dark:bg-violet-500/15',
+    accent: 'group-hover:bg-violet-100 dark:group-hover:bg-violet-500/25',
   },
   {
     icon: Mic,
@@ -41,12 +41,12 @@ const features = [
     desc: '녹음 파일로 탐지',
     href: '/diagnosis?tab=voice',
     iconColor: 'text-amber-500',
-    bg: 'bg-amber-50',
-    accent: 'group-hover:bg-amber-100',
+    bg: 'bg-amber-50 dark:bg-amber-500/15',
+    accent: 'group-hover:bg-amber-100 dark:group-hover:bg-amber-500/25',
   },
 ]
 
-const rankColors = ['text-[#F5C518]', 'text-slate-400', 'text-amber-600', 'text-slate-400', 'text-slate-400']
+const rankColors = ['text-[#F5C518]', 'text-faint', 'text-amber-600 dark:text-amber-400', 'text-faint', 'text-faint']
 
 function TopNumberSkeleton() {
   return (
@@ -198,7 +198,7 @@ export default function HomePage() {
             <button
               key={i}
               onClick={() => goToSlide(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${activeSlide === i ? 'w-5 bg-[#1A5BAB]' : 'w-1.5 bg-slate-300'}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${activeSlide === i ? 'w-5 bg-[#1A5BAB]' : 'w-1.5 bg-faintest'}`}
             />
           ))}
         </div>
@@ -206,23 +206,23 @@ export default function HomePage() {
 
       {/* 기능 목록 */}
       <section>
-        <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3 px-1">진단 기능</h2>
+        <h2 className="text-xs font-semibold text-faint uppercase tracking-widest mb-3 px-1">진단 기능</h2>
         <div className="grid grid-cols-2 gap-3">
           {features.map(({ icon: Icon, label, desc, href, iconColor, bg, accent }) => (
             <button
               key={href}
               onClick={() => handleProtectedLink(href)}
-              className="group flex flex-col items-start gap-3 p-4 bg-white rounded-3xl border border-slate-100 hover:border-slate-200 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.97] active:shadow-sm text-left"
+              className="group flex flex-col items-start gap-3 p-4 bg-card rounded-3xl border border-line hover:border-line-strong hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.97] active:shadow-sm text-left"
             >
               <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-200 ${bg} ${accent}`}>
                 <Icon className={`w-5 h-5 ${iconColor}`} />
               </div>
               <div className="w-full">
                 <div className="flex items-center justify-between">
-                  <p className="font-bold text-slate-800 text-sm">{label}</p>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-400 group-hover:translate-x-0.5 transition-all duration-200" />
+                  <p className="font-bold text-ink text-sm">{label}</p>
+                  <ChevronRight className="w-3.5 h-3.5 text-faintest group-hover:text-faint group-hover:translate-x-0.5 transition-all duration-200" />
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5 leading-relaxed break-keep">{desc}</p>
+                <p className="text-xs text-faint mt-0.5 leading-relaxed break-keep">{desc}</p>
               </div>
             </button>
           ))}
